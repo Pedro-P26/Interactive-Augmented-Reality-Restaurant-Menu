@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "restaurant": {
+    "name": "Cantinho do Pedro",
+    "fictional": true,
+    "concept": "Recriação académica de uma carta contemporânea, com pratos principais, bebidas e sobremesas.",
+    "locale": "pt-PT",
+    "currency": "EUR",
+    "contentNote": "Nomes comerciais, receitas, descrições e preços inventados para o projeto académico. Esta interface não representa a carta oficial do restaurante."
+  },
+  "categories": [
+    {
+      "id": "principais",
+      "name": "Pratos principais"
+    },
+    {
+      "id": "bebidas",
+      "name": "Bebidas"
+    },
+    {
+      "id": "sobremesas",
+      "name": "Sobremesas"
+    }
+  ],
+  "items": [
+    {
+      "id": "pizza-margherita",
+      "categoryId": "principais",
+      "name": "Pizza Margherita",
+      "description": "Pizza com molho de tomate, mozzarella e manjericão.",
+      "price": 10.5,
+      "ingredients": [
+        "massa de pizza de trigo",
+        "tomate",
+        "mozzarella",
+        "manjericão",
+        "azeite",
+        "sal"
+      ],
+      "model": {
+        "path": "assets/modelos/pizza-margherita.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/margherita-pizza",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 2212176,
+        "triangles": 19822,
+        "sha256": "6a1cf08a335e453405f4dafdb66a2d554d2e058779a76c811d449da0defb2c7a",
+        "rotation": [
+          -90,
+          0,
+          0
+        ]
+      },
+      "image": "assets/preview/pizza-margherita.png"
+    },
+    {
+      "id": "hamburguer",
+      "categoryId": "principais",
+      "name": "Hambúrguer clássico com queijo",
+      "description": "Hambúrguer de vaca com queijo, alface e tomate em pão dourado.",
+      "price": 11.5,
+      "ingredients": [
+        "pão de hambúrguer",
+        "carne de vaca",
+        "queijo cheddar",
+        "alface",
+        "tomate",
+        "sal",
+        "pimenta"
+      ],
+      "model": {
+        "path": "assets/modelos/hamburguer.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/classic-cheeseburger",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1552828,
+        "triangles": 18872,
+        "sha256": "3e6a9a20d4260947352bae442cdb1968d5deb315395b45638df0803df9c509a6"
+      },
+      "image": "assets/preview/hamburguer.png"
+    },
+    {
+      "id": "esparguete",
+      "categoryId": "principais",
+      "name": "Esparguete com almôndegas",
+      "description": "Esparguete com almôndegas de vaca, molho de tomate e manjericão.",
+      "price": 12.0,
+      "ingredients": [
+        "esparguete de trigo",
+        "carne de vaca",
+        "pão ralado",
+        "ovo",
+        "tomate",
+        "cebola",
+        "alho",
+        "manjericão",
+        "azeite",
+        "sal"
+      ],
+      "model": {
+        "path": "assets/modelos/esparguete.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/bowl-of-spaghetti",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1614416,
+        "triangles": 19226,
+        "sha256": "c7e12bf9167165c18f708952171b51582d3540afb8f7bcfbd33c3ca96ecaa281"
+      },
+      "image": "assets/preview/esparguete.png"
+    },
+    {
+      "id": "entrecosto",
+      "categoryId": "principais",
+      "name": "Entrecosto com molho barbecue",
+      "description": "Entrecosto de porco assado e envolvido em molho barbecue.",
+      "price": 14.5,
+      "ingredients": [
+        "entrecosto de porco",
+        "tomate",
+        "vinagre",
+        "açúcar mascavado",
+        "alho",
+        "paprica fumada",
+        "azeite",
+        "sal"
+      ],
+      "model": {
+        "path": "assets/modelos/entrecosto.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/rack-of-ribs",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 2338740,
+        "triangles": 19722,
+        "sha256": "95d59dc9ec4816e61a43d08168e0e543c18b960dd2954f111e41a9049a8825a0"
+      },
+      "image": "assets/preview/entrecosto.png"
+    },
+    {
+      "id": "sumo-laranja",
+      "categoryId": "bebidas",
+      "name": "Sumo de laranja",
+      "description": "Sumo de laranja servido em copo.",
+      "price": 3.5,
+      "ingredients": [
+        "laranja"
+      ],
+      "model": {
+        "path": "assets/modelos/sumo-laranja.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/orange-juice-glass",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1306820,
+        "triangles": 19530,
+        "sha256": "fa0c7c54fd4967420611694762bc566317757efb033953a646bb33a247c7b570"
+      },
+      "image": "assets/preview/sumo-laranja.png"
+    },
+    {
+      "id": "agua",
+      "categoryId": "bebidas",
+      "name": "Água sem gás",
+      "description": "Água sem gás em garrafa.",
+      "price": 1.5,
+      "ingredients": [
+        "água mineral natural"
+      ],
+      "model": {
+        "path": "assets/modelos/agua.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/plastic-water-bottle",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1587156,
+        "triangles": 19248,
+        "sha256": "3aa29aad0f2212837e4f285c7de549928dbef372a55c97656866ed603006905b"
+      },
+      "image": "assets/preview/agua.png"
+    },
+    {
+      "id": "chocolate-quente",
+      "categoryId": "bebidas",
+      "name": "Chocolate quente da casa",
+      "description": "Chocolate quente com chantilly e marshmallows.",
+      "price": 4.0,
+      "ingredients": [
+        "leite",
+        "chocolate",
+        "cacau",
+        "açúcar",
+        "natas",
+        "marshmallows"
+      ],
+      "model": {
+        "path": "assets/modelos/chocolate-quente.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/mug-of-hot-chocolate",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1251632,
+        "triangles": 18690,
+        "sha256": "a8ef0b2055f4978105659a27c50717d23af946c7e2e3037d9a59ebf235f47e4f"
+      },
+      "image": "assets/preview/chocolate-quente.png"
+    },
+    {
+      "id": "bolo-chocolate",
+      "categoryId": "sobremesas",
+      "name": "Bolo de chocolate em camadas",
+      "description": "Fatia de bolo de chocolate com recheio de creme e cobertura de chocolate.",
+      "price": 4.5,
+      "ingredients": [
+        "farinha de trigo",
+        "ovos",
+        "cacau",
+        "chocolate",
+        "açúcar",
+        "manteiga",
+        "leite",
+        "natas",
+        "fermento"
+      ],
+      "model": {
+        "path": "assets/modelos/bolo-chocolate.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/chocolate-cake-slice",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1743988,
+        "triangles": 18704,
+        "sha256": "45df146f2e5bbb3d698265d2eaeb85bf95e6c3cebd27a6b44bee18a35ad16228"
+      },
+      "image": "assets/preview/bolo-chocolate.png"
+    },
+    {
+      "id": "cheesecake",
+      "categoryId": "sobremesas",
+      "name": "Cheesecake de frutos vermelhos",
+      "description": "Fatia de cheesecake com base de bolacha e cobertura de frutos vermelhos.",
+      "price": 4.8,
+      "ingredients": [
+        "queijo creme",
+        "natas",
+        "bolacha de trigo",
+        "manteiga",
+        "açúcar",
+        "frutos vermelhos"
+      ],
+      "model": {
+        "path": "assets/modelos/cheesecake.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/cheesecake-slice",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1237864,
+        "triangles": 19878,
+        "sha256": "089054ae0be985da3ae6589a5cf3aa7c3496ce3445b566d6acefaed8948e461f"
+      },
+      "image": "assets/preview/cheesecake.png"
+    },
+    {
+      "id": "taca-gelado",
+      "categoryId": "sobremesas",
+      "name": "Taça de gelado de baunilha",
+      "description": "Gelado de baunilha com molho de chocolate, chantilly, confeitos e cereja.",
+      "price": 4.5,
+      "ingredients": [
+        "leite",
+        "natas",
+        "açúcar",
+        "baunilha",
+        "chocolate",
+        "confeitos",
+        "cereja"
+      ],
+      "model": {
+        "path": "assets/modelos/taca-gelado.glb",
+        "format": "glb",
+        "sourceUrl": "https://mint.gg/free-3d-models/ice-cream-sundae",
+        "author": "Mint",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "originalAiGenerated": true,
+        "modified": false,
+        "bytes": 1783972,
+        "triangles": 19662,
+        "sha256": "92fab2f581acc1ccd2de9cde699b951a505152ace68abfee7e62fb82f98a68aa"
+      },
+      "image": "assets/preview/taca-gelado.png"
+    }
+  ]
+}
+
