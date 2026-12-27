@@ -1,0 +1,37 @@
+{
+  "name": "interactive-augmented-reality-restaurant-menu",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend mobile do Cantinho do Pedro, com A-Frame e AR.js.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/server.mjs",
+    "start": "node scripts/server.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/server.mjs --dist",
+    "test": "node --test tests/catalog.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "check": "node scripts/check.mjs",
+    "android:sync": "node scripts/android.mjs sync",
+    "android:build": "node scripts/android.mjs build",
+    "android:open": "cap open android",
+    "android:card": "node scripts/export-card.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "playwright": "1.62.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11"
+  },
+  "overrides": {
+    "tar": "8.1.10"
+  }
+}
+
+
