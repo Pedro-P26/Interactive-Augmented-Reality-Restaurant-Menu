@@ -8,26 +8,49 @@
   <link rel="icon" href="./assets/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/style.css">
   <link rel="stylesheet" href="./src/restaurant.css">
+  <script defer src="./vendor/aframe-1.6.0.min.js"></script>
 </head>
 <body>
-  <div id="app-shell">
-    <header class="topbar wrap">
-      <a class="brand" href="./" aria-label="Cantinho do Pedro, início">
-        <img src="./assets/brand.svg" width="40" height="40" alt="">
-        <span>Cantinho <i>do</i> Pedro<small>CARTA DA CASA</small></span>
-      </a>
-    </header>
-    <main class="wrap">
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">A CARTA DA CASA</p>
-          <h1 id="page-title">À mesa com o Pedro</h1>
-          <p class="intro-copy">Pratos, bebidas e sobremesas.</p>
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Cantinho do Pedro, início">
+      <img src="./assets/brand.svg" width="40" height="40" alt="">
+      <span>Cantinho <i>do</i> Pedro<small>CARTA DA CASA</small></span>
+    </a>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">A CARTA DA CASA</p><h1 id="page-title">À mesa com o Pedro</h1><p class="intro-copy">Pratos, bebidas e sobremesas.</p></div>
+      <div class="intro-note" aria-hidden="true"><span>CP</span><small>DESDE A PRIMEIRA GARFADA</small></div>
+    </section>
+    <section class="product-layout" style="margin-top:20px" aria-label="Visualizador 3D">
+      <div class="stage" id="model-view"></div>
+      <div class="product-info">
+        <h2 id="dish-name"></h2>
+        <label for="dish-select">Escolher produto</label>
+        <select id="dish-select" style="min-height:44px;font:inherit"></select>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="button secondary" id="left">Rodar à esquerda</button>
+          <button class="button secondary" id="right">Rodar à direita</button>
         </div>
-        <div class="intro-note" aria-hidden="true"><span>CP</span><small>DESDE A PRIMEIRA GARFADA</small></div>
-      </section>
-    </main>
-    <footer class="wrap footer"><span>Cantinho <i>do</i> Pedro</span><p>Projeto académico · Carta demonstrativa</p></footer>
-  </div>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { MenuViewer } from './src/viewer.js';
+    import { validateMenu } from './src/catalog.js';
+    const menu = validateMenu(await (await fetch('./data/menu.json')).json());
+    const viewer = new MenuViewer(document.querySelector('#model-view'));
+    const select = document.querySelector('#dish-select');
+    for (const item of menu.items) select.add(new Option(item.name, item.id));
+    function show() {
+      const item = menu.items.find(entry => entry.id === select.value);
+      document.querySelector('#dish-name').textContent = item.name;
+      viewer.show(item);
+    }
+    select.addEventListener('change', show);
+    document.querySelector('#left').addEventListener('click', () => viewer.rotate(-1));
+    document.querySelector('#right').addEventListener('click', () => viewer.rotate(1));
+    show();
+  </script>
 </body>
 </html>

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "vendor/aframe-1.6.0.min.js",
+    "url": "https://aframe.io/releases/1.6.0/aframe.min.js",
+    "ok": true,
+    "error": null
+  },
+  {
+    "file": "vendor/licenses/aframe-LICENSE",
+    "url": "https://cdn.jsdelivr.net/npm/aframe@1.6.0/LICENSE",
+    "ok": true,
+    "error": null
+  }
+]
