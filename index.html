@@ -34,9 +34,16 @@
         </div>
       </div>
     </section>
+    <button class="button primary" id="open-ar">Abrir câmara AR</button>
+    <dialog id="camera-dialog" style="width:min(95vw,700px)">
+      <button class="button secondary" id="close-ar">Fechar câmara</button>
+      <p id="marker-status" role="status">A procurar o marcador Hiro</p>
+      <div id="ar-host" style="height:65vh;position:relative"></div>
+    </dialog>
   </main>
   <script type="module">
     import { MenuViewer } from './src/viewer.js';
+    import { ARViewer } from './src/ar-viewer.js';
     import { validateMenu } from './src/catalog.js';
     const menu = validateMenu(await (await fetch('./data/menu.json')).json());
     const viewer = new MenuViewer(document.querySelector('#model-view'));
@@ -50,6 +57,18 @@
     select.addEventListener('change', show);
     document.querySelector('#left').addEventListener('click', () => viewer.rotate(-1));
     document.querySelector('#right').addEventListener('click', () => viewer.rotate(1));
+    let ar;
+    const dialog = document.querySelector('#camera-dialog');
+    document.querySelector('#open-ar').addEventListener('click', () => {
+      dialog.showModal();
+      ar = new ARViewer(document.querySelector('#ar-host'), {
+        onCameraError: () => { document.querySelector('#marker-status').textContent = 'Câmara indisponível'; },
+        onMarker: found => { document.querySelector('#marker-status').textContent = found ? 'Marcador encontrado' : 'A procurar o marcador Hiro'; }
+      });
+      ar.show(menu.items.find(item => item.id === select.value));
+    });
+    document.querySelector('#close-ar').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => { ar?.destroy(); ar = undefined; });
     show();
   </script>
 </body>

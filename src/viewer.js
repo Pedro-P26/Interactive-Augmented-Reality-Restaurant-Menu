@@ -1,57 +1,157 @@
+function disposeObject(object) {
+  const disposed = new Set();
+  object?.traverse(child => {
+    child.geometry?.dispose();
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    for (const material of materials) {
+      if (!material || disposed.has(material)) continue;
+      for (const value of Object.values(material)) if (value?.isTexture && !disposed.has(value)) { value.dispose(); disposed.add(value); }
+      material.dispose(); disposed.add(material);
+    }
+  });
+}
+
 export class MenuViewer {
-  constructor(host) {
-    this.yaw = 0;
-    this.zoom = 1;
-    this.sequence = 0;
-    this.scene = document.createElement('a-scene');
-    this.scene.setAttribute('embedded', '');
-    this.scene.setAttribute('vr-mode-ui', 'enabled: false');
-    this.scene.setAttribute('renderer', 'alpha: true; antialias: true');
-    this.scene.setAttribute('loading-screen', 'enabled: false');
-    this.scene.setAttribute('style', 'width:100%;height:100%;display:block');
-    this.rig = document.createElement('a-entity');
-    const camera = document.createElement('a-entity');
-    camera.setAttribute('camera', 'fov: 40; near: 0.01; far: 100');
-    camera.setAttribute('position', '0 2.5 4');
-    camera.setAttribute('rotation', '-20 0 0');
-    camera.setAttribute('look-controls', 'enabled: false');
-    camera.setAttribute('wasd-controls', 'enabled: false');
+  constructor(host, { mode = 'preview', onLoading, onReady, onError, onMarker } = {}) {
+    this.host = host; this.mode = mode; this.callbacks = { onLoading, onReady, onError, onMarker };
+    this.yaw = 0; this.zoom = 1; this.sequence = 0; this.destroyed = false;
+    const scene = this.scene = document.createElement('a-scene');
+    scene.setAttribute('embedded', '');
+    scene.setAttribute('vr-mode-ui', 'enabled: false');
+    scene.setAttribute('xr-mode-ui', 'enabled: false');
+    scene.setAttribute('device-orientation-permission-ui', 'enabled: false');
+    scene.setAttribute('renderer', 'alpha: true; antialias: true; colorManagement: true; precision: high');
+    scene.setAttribute('loading-screen', 'enabled: false');
+    scene.setAttribute('inspector', 'url: ');
+    scene.setAttribute('keyboard-shortcuts', 'enterVR: false; exitVR: false');
+    scene.setAttribute('aria-hidden', 'true');
     const ambient = document.createElement('a-entity');
     ambient.setAttribute('light', 'type: ambient; color: #fffaf0; intensity: 0.75');
     const light = document.createElement('a-entity');
     light.setAttribute('light', 'type: directional; color: #ffffff; intensity: 1');
     light.setAttribute('position', '2 4 3');
-    this.scene.append(ambient, light, this.rig, camera);
-    this.ready = new Promise(resolve => this.scene.addEventListener('loaded', resolve, { once: true }));
-    host.append(this.scene);
+    scene.append(ambient, light);
+    const camera = this.camera = document.createElement('a-entity');
+    camera.setAttribute('camera', 'fov: 40; near: 0.01; far: 100');
+    camera.setAttribute('look-controls', 'enabled: false');
+    camera.setAttribute('wasd-controls', 'enabled: false');
+    this.rig = document.createElement('a-entity');
+    this.rig.id = mode + '-model-rig';
+    if (mode === 'ar') {
+      const calibration = new URL('../vendor/camera_para.dat', import.meta.url).href;
+      scene.setAttribute('arjs', `sourceType: webcam; debugUIEnabled: false; trackingMethod: best; cameraParametersUrl: ${calibration}; detectionMode: mono; maxDetectionRate: 30; sourceWidth: 640; sourceHeight: 480;`);
+      const marker = this.marker = document.createElement('a-marker');
+      marker.setAttribute('type', 'pattern');
+      marker.setAttribute('url', new URL('../vendor/patt.hiro', import.meta.url).href);
+      marker.setAttribute('smooth', 'true');
+      marker.setAttribute('smoothCount', '5');
+      marker.setAttribute('smoothTolerance', '0.01');
+      marker.setAttribute('smoothThreshold', '2');
+      marker.setAttribute('size', '1');
+      marker.setAttribute('emitevents', 'true');
+      marker.addEventListener('markerFound', () => onMarker?.(true));
+      marker.addEventListener('markerLost', () => onMarker?.(false));
+      marker.append(this.rig); scene.append(marker);
+    } else {
+      camera.setAttribute('position', '0 1.65 3.9');
+      camera.setAttribute('rotation', '-18 0 0');
+      scene.append(this.rig);
+    }
+    scene.append(camera);
+    this.bodyStyle = document.body.getAttribute('style');
+    this.sceneReady = new Promise(resolve => scene.addEventListener('loaded', resolve, { once: true }));
+    host.append(scene);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(host);
+    this.onDown = event => {
+      if (event.button !== 0 || event.target.closest('button')) return;
+      this.pointer = { id: event.pointerId, x: event.clientX, yaw: this.yaw };
+      host.setPointerCapture?.(event.pointerId);
+    };
+    this.onMove = event => {
+      if (!this.pointer || this.pointer.id !== event.pointerId) return;
+      this.yaw = this.pointer.yaw + (event.clientX - this.pointer.x) * .009;
+      this.applyTransform();
+    };
+    this.onUp = () => { this.pointer = null; };
+    if (mode === 'preview') {
+      host.addEventListener('pointerdown', this.onDown);
+      host.addEventListener('pointermove', this.onMove);
+      host.addEventListener('pointerup', this.onUp);
+      host.addEventListener('pointercancel', this.onUp);
+    }
+    this.sceneReady.then(() => this.resize());
+  }
+
+  resize() {
+    if (this.destroyed || !this.scene.renderer || !this.scene.camera || this.mode === 'ar') return;
+    const { width, height } = this.host.getBoundingClientRect();
+    if (!width || !height) return;
+    this.scene.renderer.setSize(width, height, false);
+    this.scene.camera.aspect = width / height;
+    this.scene.camera.updateProjectionMatrix();
+    this.fitCamera();
+  }
+
+  fitCamera() {
+    if (this.mode !== 'preview' || !this.fitSize || !this.scene.camera) return;
+    const { width, height } = this.host.getBoundingClientRect();
+    const aspect = width / height;
+    const halfFov = Math.atan(Math.tan(Math.PI / 9) * Math.min(1, aspect));
+    const distance = this.fitSize.length() * .5 / Math.sin(halfFov) * 1.12;
+    const centerY = this.fitSize.y * .5 + .04;
+    this.camera.setAttribute('position', `0 ${centerY + distance * .5} ${distance * .8660254}`);
+    this.camera.setAttribute('rotation', '-30 0 0');
   }
 
   async show(item) {
     const sequence = ++this.sequence;
-    await this.ready;
-    if (sequence !== this.sequence) return;
-    this.rig.replaceChildren();
+    this.itemId = item.id;
+    this.callbacks.onLoading?.();
+    await this.sceneReady;
+    if (this.destroyed || sequence !== this.sequence) return;
     this.reset();
-    const entity = document.createElement('a-entity');
+    if (this.entity) {
+      disposeObject(this.entity.getObject3D('mesh'));
+      this.entity.remove();
+    }
+    const entity = this.entity = document.createElement('a-entity');
+    entity.dataset.item = item.id;
+    let timeout;
+    const failed = () => {
+      if (sequence !== this.sequence || this.destroyed) return;
+      clearTimeout(timeout);
+      this.callbacks.onError?.(new Error('Não foi possível carregar o modelo 3D.'));
+    };
     entity.addEventListener('model-loaded', () => {
-      if (sequence !== this.sequence) return;
-      const THREE = AFRAME.THREE;
+      clearTimeout(timeout);
       const mesh = entity.getObject3D('mesh');
+      if (this.destroyed || sequence !== this.sequence) { disposeObject(mesh); return; }
+      const THREE = AFRAME.THREE;
       const parent = mesh.parent;
       parent.remove(mesh);
-      if (item.model.rotation) mesh.rotation.set(...item.model.rotation.map(THREE.MathUtils.degToRad));
+      if (item.model.rotation) mesh.rotation.set(...item.model.rotation.map(angle => THREE.MathUtils.degToRad(angle)));
       mesh.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(mesh);
       const size = bounds.getSize(new THREE.Vector3());
       const center = bounds.getCenter(new THREE.Vector3());
       const largest = Math.max(size.x, size.y, size.z);
-      if (largest > 0) {
-        const fit = 1.85 / largest;
-        mesh.scale.multiplyScalar(fit);
-        mesh.position.set(-center.x * fit, -bounds.min.y * fit, -center.z * fit);
-      }
+      if (!Number.isFinite(largest) || largest <= 0) { parent.add(mesh); failed(); return; }
+      const fit = (this.mode === 'ar' ? 1.7 : 1.85) / largest;
+      mesh.scale.multiplyScalar(fit);
+      mesh.position.x -= center.x * fit;
+      mesh.position.y -= bounds.min.y * fit;
+      mesh.position.z -= center.z * fit;
       parent.add(mesh);
+      this.fitSize = size.multiplyScalar(fit);
+      this.fitCamera();
+      this.rig.setAttribute('position', `0 ${this.mode === 'ar' ? .02 : .04} 0`);
+      mesh.updateMatrixWorld(true);
+      entity.dataset.loaded = 'true';
+      this.callbacks.onReady?.();
     }, { once: true });
+    entity.addEventListener('model-error', failed, { once: true });
+    timeout = setTimeout(failed, 30000);
     this.rig.append(entity);
     entity.setAttribute('gltf-model', new URL('../' + item.model.path, import.meta.url).href);
   }
@@ -63,4 +163,27 @@ export class MenuViewer {
   rotate(direction) { this.yaw += direction * Math.PI / 6; this.applyTransform(); }
   changeZoom(direction) { this.zoom = Math.max(.65, Math.min(1.6, this.zoom + direction * .15)); this.applyTransform(); }
   reset() { this.yaw = 0; this.zoom = 1; this.applyTransform(); }
+
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true; ++this.sequence;
+    this.resizeObserver.disconnect();
+    this.host.removeEventListener('pointerdown', this.onDown);
+    this.host.removeEventListener('pointermove', this.onMove);
+    this.host.removeEventListener('pointerup', this.onUp);
+    this.host.removeEventListener('pointercancel', this.onUp);
+    disposeObject(this.entity?.getObject3D('mesh'));
+    this.scene.pause();
+    if (this.mode === 'ar') {
+      for (const video of document.querySelectorAll('video#arjs-video, video.arjs-video')) {
+        video.srcObject?.getTracks().forEach(track => track.stop());
+        video.srcObject = null; video.remove();
+      }
+      const session = this.scene.systems.arjs?._arSession;
+      session?.arContext?.arController?.dispose?.();
+      if (this.bodyStyle === null) document.body.removeAttribute('style'); else document.body.setAttribute('style', this.bodyStyle);
+    }
+    this.scene.renderer?.dispose();
+    this.scene.remove();
+  }
 }

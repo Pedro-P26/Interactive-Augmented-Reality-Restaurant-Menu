@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cantinho do Pedro - Câmara AR</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #camera-view {
+      position: fixed;
+      inset: 0;
+    }
+
+    a-scene {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    canvas {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+    }
+
+    #error-popup {
+      display: none !important;
+    }
+  </style>
+  <script defer src="./vendor/aframe-1.6.0.min.js"></script>
+  <script defer src="./vendor/arjs-3.4.7.js"></script>
+  <script type="module" src="./src/ar-frame.js"></script>
+</head>
+<body>
+  <main id="camera-view" aria-label="Visualização da câmara em realidade aumentada"></main>
+</body>
+</html>
