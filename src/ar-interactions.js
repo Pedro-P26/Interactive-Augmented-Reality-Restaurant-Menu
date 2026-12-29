@@ -72,8 +72,25 @@ export function createARInteractions(viewer, send) {
   document.addEventListener('pointerup', up);
   document.addEventListener('pointercancel', up);
   animation = requestAnimationFrame(project);
-
-  return { setItem, setFound(value) { found = value; if (!value) pointers.clear(); },
+  function capture() {
+    try {
+      const video = document.querySelector('#arjs-video');
+      const renderer = viewer.scene.renderer, camera = viewer.scene.camera;
+      if (!found || !video?.videoWidth || !renderer || !camera) throw new Error('Sem imagem');
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(innerWidth * Math.min(devicePixelRatio, 2));
+      canvas.height = Math.round(innerHeight * Math.min(devicePixelRatio, 2));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(canvas.width / innerWidth, canvas.height / innerHeight);
+      const v = video.getBoundingClientRect();
+      ctx.drawImage(video, v.left, v.top, v.width, v.height);
+      renderer.render(viewer.scene.object3D, camera);
+      const c = renderer.domElement.getBoundingClientRect();
+      ctx.drawImage(renderer.domElement, c.left, c.top, c.width, c.height);
+      canvas.toBlob(blob => send(blob ? 'photo' : 'photo-error', blob ? { blob } : {}), 'image/png');
+    } catch { send('photo-error'); }
+  }
+  return { setItem, setFound(value) { found = value; if (!value) pointers.clear(); }, capture,
     destroy() { cancelAnimationFrame(animation); layer.remove(); style.remove();
       document.removeEventListener('pointerdown', down); document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); } };

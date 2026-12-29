@@ -3,7 +3,6 @@ export class ARViewer {
     this.callbacks = callbacks; this.cameraReady = false;
     const frame = this.frame = document.createElement('iframe');
     frame.title = 'Câmara e produto em realidade aumentada';
-    frame.style.cssText = 'width:100%;height:100%;border:0';
     frame.allow = 'camera'; frame.src = new URL('../ar.html', import.meta.url).href;
     this.listener = event => {
       if (event.source !== frame.contentWindow || event.origin !== location.origin || event.data?.namespace !== 'mesa-sabor-ar') return;
@@ -15,6 +14,8 @@ export class ARViewer {
       if (type === 'loading') callbacks.onLoading?.();
       if (type === 'loaded') callbacks.onReady?.();
       if (type === 'model-error') callbacks.onError?.();
+      if (type === 'photo') callbacks.onPhoto?.(event.data.blob);
+      if (type === 'photo-error') callbacks.onPhotoError?.();
     };
     window.addEventListener('message', this.listener);
     host.append(frame);
@@ -24,6 +25,7 @@ export class ARViewer {
   rotate(direction) { this.send('rotate', { direction }); }
   changeZoom(direction) { this.send('zoom', { direction }); }
   reset() { this.send('reset'); }
+  capture() { this.send('capture'); }
   stopCamera() { try { this.frame.contentWindow?.stopMenuAR?.(); } catch {} }
   destroy() { this.stopCamera(); window.removeEventListener('message', this.listener); this.frame.remove(); this.ready = false; }
 }

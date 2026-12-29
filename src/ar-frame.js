@@ -53,5 +53,6 @@ window.addEventListener('message', event => {
   if (type === 'rotate' && [-1,1].includes(direction)) viewer.rotate(direction);
   if (type === 'zoom' && [-1,1].includes(direction)) viewer.changeZoom(direction);
   if (type === 'reset') viewer.reset();
+  if (type === 'capture') interactions.capture();
 });
 send('ready');
