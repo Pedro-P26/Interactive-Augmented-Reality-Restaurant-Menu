@@ -1,26 +1,37 @@
 import { validateMenu, euro } from './catalog.js';
 import { menuUrlForQr } from './urls.js';
+import { initLanguage, t } from './i18n.js';
+import { localizeMenu } from './menu-translations.js';
+
 const $ = selector => document.querySelector(selector);
+initLanguage();
+let sourceMenu;
+
 function qr() {
   const url = $('#menu-url').value.trim() === 'mesaesabor://menu' ? 'mesaesabor://menu' : menuUrlForQr($('#menu-url').value);
   $('#qr-code').replaceChildren();
   $('#printed-url').textContent = '';
   if (!url) {
-    $('#qr-status').textContent = 'Introduz o endereço HTTPS onde publicaste a aplicação.';
-    $('#qr-code').textContent = 'QR disponível após definir o endereço da aplicação.';
+    $('#qr-status').textContent = t('qrMissing');
+    $('#qr-code').textContent = t('qrAvailable');
     return;
   }
   const code = window.qrcode(0, 'M');
   code.addData(url); code.make();
   $('#qr-code').innerHTML = code.createSvgTag({ cellSize: 3, margin: 4, scalable: true });
   $('#printed-url').textContent = url;
-  $('#qr-status').textContent = url.startsWith('mesaesabor:') ? 'Este QR abre a app Android instalada. Instala o APK primeiro.' : 'QR atualizado. Confirma o endereço antes de imprimir.';
+  $('#qr-status').textContent = url.startsWith('mesaesabor:') ? t('qrApp') : t('qrUpdated');
 }
+
 $('#menu-url').addEventListener('input', qr);
-try {
-  const response = await fetch(new URL('../data/menu.json', import.meta.url));
-  if (!response.ok) throw new Error('Ementa indisponível.');
-  const menu = validateMenu(await response.json());
+
+function renderMenu() {
+  if (!sourceMenu) return;
+  const menu = localizeMenu(sourceMenu);
+  $('#printed-menu').replaceChildren();
+  $('#print-steps').replaceChildren(...t('printSteps').map(text => {
+    const li = document.createElement('li'); li.textContent = text; return li;
+  }));
   for (const category of menu.categories) {
     const section = document.createElement('section');
     const title = document.createElement('h2'); title.textContent = category.name; section.append(title);
@@ -33,4 +44,12 @@ try {
     $('#printed-menu').append(section);
   }
   qr();
-} catch { $('#qr-status').textContent = 'Não foi possível carregar a carta.'; }
+}
+
+window.addEventListener('menulanguagechange', renderMenu);
+try {
+  const response = await fetch(new URL('../data/menu.json', import.meta.url));
+  if (!response.ok) throw new Error('Menu unavailable.');
+  sourceMenu = validateMenu(await response.json());
+  renderMenu();
+} catch { $('#qr-status').textContent = t('printError'); }

@@ -29,7 +29,69 @@ const messages = {
     printFooter: 'Recriação académica sem ligação oficial ao restaurante · Preços e receitas demonstrativos · Consulta os ingredientes na aplicação.',
     qrMissing: 'Introduz o endereço HTTPS onde publicaste a aplicação. O marcador já pode ser impresso.', qrAvailable: 'QR disponível após definir o endereço da aplicação.', qrApp: 'Este QR abre a app Android instalada. A instalação do APK é necessária antes de o utilizar.', qrUpdated: 'QR atualizado. Confirma que o endereço abre a aplicação antes de imprimir.', printError: 'Não foi possível carregar a carta. Volta à aplicação e tenta novamente.'
   },
+  en: {
+    title: 'Cantinho do Pedro - Digital menu', description: 'Explore the Cantinho do Pedro menu in 3D and augmented reality.',
+    home: 'Cantinho do Pedro, home', navigation: 'Main navigation', house: 'HOUSE MENU', help: 'How it works', ourMenu: 'Our menu',
+    heading: 'At the table with Pedro', intro: 'Dishes, drinks and desserts. Choose an item to explore it in 3D.', motto: 'FROM THE FIRST BITE',
+    interactive: 'Interactive menu', categories: 'Menu categories', skip: 'Skip to menu', error: 'The menu could not be opened.', retry: 'Try again', connection: 'Check the connection and try again.',
+    preview: '3D product preview', explore: 'EXPLORE IN 3D', loadingDish: 'Preparing your dish…', controls: '3D model controls',
+    rotateLeft: 'Rotate left', rotateRight: 'Rotate right', zoomOut: 'Zoom out', zoomIn: 'Zoom in', reset: 'Reset view',
+    gesturePreview: 'Drag to rotate · Use + and − to zoom', ingredients: 'Ingredients', ingredientsLink: 'See ingredients',
+    viewAR: 'View at my table', cameraHint: 'Enable the camera and point it at the marker on the menu.', previous: 'Previous', next: 'Next', previousLabel: 'Previous product', nextLabel: 'Next product',
+    onMenu: 'On the menu', select: 'Select an item', products: 'Products in this category', footer: 'Academic project · Sample menu', about: 'About the menu',
+    ar: 'Augmented reality menu', back: 'Back to menu', connecting: 'Starting camera…', guide: 'Point at the menu marker', guideText: 'Keep the menu well lit and the entire square visible.', markerAlt: 'Example of the Hiro marker to frame',
+    photo: 'Save AR photo', arGesture: 'Swipe to rotate · Use two fingers to zoom', arChoices: 'Choose a product in AR', close: 'Close dialog', noScript: 'Enable JavaScript to explore the menu and 3D models.',
+    choices: n => `${n} items to explore`, of: 'of', loadingModel: 'Loading product…', modelError: 'The model could not be loaded.', previewError: 'The 3D model could not be loaded. You can still view the ingredients.',
+    discover: 'DISCOVER THE FLAVOUR', listen: '▷ Listen to description', stop: '■ Stop description',
+    helpTitle: 'A new perspective at the table.', steps: [
+      ['Choose an item.', 'Browse dishes, drinks and desserts. Drag the model or use the controls to look around it.'],
+      ['Discover the ingredients.', 'Open the details of each product. You can also listen to the description if your browser supports it.'],
+      ['Bring it to the table.', 'Tap “View at my table”, allow camera access and point at the square Hiro marker on the menu.']],
+    openCard: 'Open menu with marker ↗', markerHelp: 'The menu can be printed or displayed on another screen. Keep the whole marker visible and avoid reflections.',
+    aboutText: 'A fictional restaurant created for this academic project. Products, recipes and prices are for demonstration.', aboutTech: 'The menu uses A-Frame and AR.js to display 3D models and augmented reality. The proportions shown are illustrative.', credits: 'View sources and credits ↗',
+    found: 'Marker found', searching: 'Searching for marker', photoReady: 'Photo ready to save.', photoError: 'The photo could not be captured. Check that the marker is visible.',
+    cameraUnavailable: 'CAMERA UNAVAILABLE', cameraTitle: 'Let’s resolve this.', continue: 'Continue exploring', cameraDenied: 'Camera access failed. Allow access in your browser settings and try again.',
+    cameraTimeout: 'The camera did not respond. Check its permission and whether another application is using it.',
+    cameraNative: 'This device does not provide camera access to AR. Check camera permission and update Android System WebView.',
+    cameraHttps: 'To use the camera on a phone, open the application over HTTPS in a browser with camera support. A local network HTTP address does not allow this feature.',
+    printTitle: 'Menu and AR marker', printSubtitle: 'DIGITAL MENU · AUGMENTED REALITY EXPERIENCE', backMenu: 'Back to menu', qrLink: 'Link to open the application', updateQr: 'Update QR', print: 'Print menu', preparing: 'Preparing menu…', markerHere: 'POINT CAMERA HERE', printHeading: 'Your menu, in another dimension.',
+    printSteps: ['Open the Cantinho do Pedro app or scan the QR after installation.', 'Choose a product and tap “View at my table”.', 'Point at the square marker beside this text.'],
+    printFooter: 'Academic recreation with no official restaurant affiliation · Sample prices and recipes · View ingredients in the application.',
+    qrMissing: 'Enter the HTTPS address where the application is published. The marker can already be printed.', qrAvailable: 'QR available after setting the application address.', qrApp: 'This QR opens the installed Android app. Install the APK first.', qrUpdated: 'QR updated. Check that the address opens the application before printing.', printError: 'The menu could not be loaded. Return to the application and try again.'
+  }
 };
-export const getLanguage = () => 'pt';
-export const t = key => messages.pt[key] ?? key;
-export function initLanguage() {}
+
+let language = 'pt';
+try { if (localStorage.getItem('cantinho-language') === 'en') language = 'en'; } catch {}
+export const getLanguage = () => language;
+export const t = key => messages[language][key] ?? messages.pt[key] ?? key;
+export function applyLanguage() {
+  document.documentElement.lang = language === 'pt' ? 'pt-PT' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el => {
+    for (const entry of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = entry.split(':'); el.setAttribute(attr, t(key));
+    }
+  });
+  document.querySelectorAll('[data-language]').forEach(el => { el.value = language; });
+  const actions = { 'rotate-left': 'rotateLeft', 'rotate-right': 'rotateRight', 'zoom-out': 'zoomOut', 'zoom-in': 'zoomIn', reset: 'reset', previous: 'previousLabel', next: 'nextLabel' };
+  document.querySelectorAll('[data-action]').forEach(el => {
+    if (actions[el.dataset.action]) el.setAttribute('aria-label', t(actions[el.dataset.action]));
+  });
+  document.title = document.body.classList.contains('print-page') ? `Cantinho do Pedro - ${t('printTitle')}` : t('title');
+}
+export function initLanguage() {
+  document.querySelectorAll('[data-language]').forEach(el => el.addEventListener('change', () => {
+    language = el.value === 'en' ? 'en' : 'pt';
+    try { localStorage.setItem('cantinho-language', language); } catch {}
+    applyLanguage();
+    window.dispatchEvent(new Event('menulanguagechange'));
+  }));
+  window.addEventListener('storage', event => {
+    if (event.key !== 'cantinho-language') return;
+    const next = event.newValue === 'en' ? 'en' : 'pt';
+    if (next === language) return;
+    language = next; applyLanguage(); window.dispatchEvent(new Event('menulanguagechange'));
+  });
+  applyLanguage();
+}

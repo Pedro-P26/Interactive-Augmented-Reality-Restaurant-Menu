@@ -11,18 +11,19 @@
 </head>
 <body class="print-page">
   <div class="print-toolbar">
-    <a href="./">← <span>Voltar à ementa</span></a>
-    <label><span>Ligação para abrir a aplicação</span><input id="menu-url" type="url" value="mesaesabor://menu" placeholder="mesaesabor://menu" aria-describedby="qr-status"></label>
-    <p id="qr-status" role="status">A preparar a carta…</p>
+    <a href="./">← <span data-i18n="backMenu">Voltar à ementa</span></a>
+    <label>Idioma / Language <select data-language><option value="pt">PT</option><option value="en">EN</option></select></label>
+    <label><span data-i18n="qrLink">Ligação para abrir a aplicação</span><input id="menu-url" type="url" value="mesaesabor://menu" placeholder="mesaesabor://menu" aria-describedby="qr-status"></label>
+    <p id="qr-status" role="status" data-i18n="preparing">A preparar a carta…</p>
   </div>
   <main class="paper">
-    <header><img src="./assets/brand.svg" width="48" height="48" alt=""><div><h1>Cantinho <i>do</i> Pedro</h1><p>CARTA DIGITAL · EXPERIÊNCIA EM REALIDADE AUMENTADA</p></div></header>
+    <header><img src="./assets/brand.svg" width="48" height="48" alt=""><div><h1>Cantinho <i>do</i> Pedro</h1><p data-i18n="printSubtitle">CARTA DIGITAL · EXPERIÊNCIA EM REALIDADE AUMENTADA</p></div></header>
     <div id="printed-menu" class="printed-menu"></div>
     <section class="ar-print">
-      <div class="marker-area"><img src="./assets/hiro.png" alt="Marcador Hiro"><span>APONTAR A CÂMARA AQUI</span></div>
-      <div class="qr-area"><h2>A tua ementa, em outra dimensão.</h2><ol id="print-steps"><li>Abre a app Cantinho do Pedro ou lê o QR após a instalação.</li><li>Escolhe um produto e toca em “Ver na minha mesa”.</li><li>Aponta para o marcador quadrado ao lado.</li></ol><div id="qr-code" aria-label="QR"></div><p id="printed-url"></p></div>
+      <div class="marker-area"><img src="./assets/hiro.png" alt="Marcador Hiro" data-i18n-attr="alt:markerAlt"><span data-i18n="markerHere">APONTAR A CÂMARA AQUI</span></div>
+      <div class="qr-area"><h2 data-i18n="printHeading">A tua ementa, em outra dimensão.</h2><ol id="print-steps"></ol><div id="qr-code" aria-label="QR"></div><p id="printed-url"></p></div>
     </section>
-    <footer>Recriação académica sem ligação oficial ao restaurante · Preços e receitas demonstrativos · Consulta os ingredientes na aplicação.</footer>
+    <footer data-i18n="printFooter">Recriação académica sem ligação oficial ao restaurante · Preços e receitas demonstrativos · Consulta os ingredientes na aplicação.</footer>
   </main>
 </body>
 </html>

@@ -1,0 +1,15 @@
+.language-picker{display:inline-flex;align-items:center}
+.language-picker select{min-height:44px;padding:0 9px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+.language-picker select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.topbar nav{align-items:center}
+.topbar nav .text-button span[data-i18n]{margin:0}
+@media(max-width:650px){
+  .topbar nav{gap:8px}
+  .topbar nav #help-button{font-size:13px;padding:8px 0}
+  .topbar nav #help-button span[aria-hidden]{display:none}
+}
+@media(max-width:360px){
+  .topbar .brand>span{font-size:16px}
+  .topbar nav{gap:5px}
+  .topbar nav #help-button{font-size:12px}
+}
