@@ -30,6 +30,12 @@
     "error": null
   },
   {
+    "file": "vendor/qrcode-1.4.4.js",
+    "url": "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",
+    "ok": true,
+    "error": null
+  },
+  {
     "file": "vendor/licenses/aframe-LICENSE",
     "url": "https://cdn.jsdelivr.net/npm/aframe@1.6.0/LICENSE",
     "ok": true,
@@ -38,6 +44,12 @@
   {
     "file": "vendor/licenses/arjs-LICENSE",
     "url": "https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/LICENSE",
+    "ok": true,
+    "error": null
+  },
+  {
+    "file": "vendor/licenses/qrcode-LICENSE",
+    "url": "https://raw.githubusercontent.com/kazuhikoarase/qrcode-generator/master/LICENSE",
     "ok": true,
     "error": null
   },
