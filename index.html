@@ -4,86 +4,101 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f1e7">
+  <meta name="description" content="Explora a carta do Cantinho do Pedro em 3D e realidade aumentada." data-i18n-attr="content:description">
   <title>Cantinho do Pedro - Carta digital</title>
   <link rel="icon" href="./assets/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/style.css">
   <link rel="stylesheet" href="./src/restaurant.css">
   <script defer src="./vendor/aframe-1.6.0.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <header class="topbar wrap">
-    <a class="brand" href="./" aria-label="Cantinho do Pedro, início">
-      <img src="./assets/brand.svg" width="40" height="40" alt="">
-      <span>Cantinho <i>do</i> Pedro<small>CARTA DA CASA</small></span>
-    </a>
-  </header>
-  <main class="wrap">
-    <section class="intro" aria-labelledby="page-title">
-      <div><p class="eyebrow">A CARTA DA CASA</p><h1 id="page-title">À mesa com o Pedro</h1><p class="intro-copy">Pratos, bebidas e sobremesas.</p></div>
-      <div class="intro-note" aria-hidden="true"><span>CP</span><small>DESDE A PRIMEIRA GARFADA</small></div>
-    </section>
-    <section class="product-layout" style="margin-top:20px" aria-label="Visualizador 3D">
-      <div class="stage" id="model-view"></div>
-      <div class="product-info">
-        <h2 id="dish-name"></h2>
-        <label for="dish-select">Escolher produto</label>
-        <select id="dish-select" style="min-height:44px;font:inherit"></select>
-        <div style="display:flex;gap:8px;margin-top:16px">
-          <button class="button secondary" id="left">Rodar à esquerda</button>
-          <button class="button secondary" id="right">Rodar à direita</button>
+  <a class="skip-link" href="#menu" data-i18n="skip">Saltar para a ementa</a>
+  <div id="app-shell">
+    <header class="topbar wrap">
+      <a class="brand" href="./" aria-label="Cantinho do Pedro, início" data-i18n-attr="aria-label:home">
+        <img src="./assets/brand.svg" width="40" height="40" alt="">
+        <span>Cantinho <i>do</i> Pedro<small data-i18n="house">CARTA DA CASA</small></span>
+      </a>
+      <nav aria-label="Navegação principal" data-i18n-attr="aria-label:navigation">
+        <button class="text-button" id="help-button"><span data-i18n="help">Como funciona</span> <span aria-hidden="true">↗</span></button>
+        <a class="text-button carta-link" href="./carta.html"><span data-i18n="ourMenu">A nossa carta</span> <span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow" data-i18n="house">CARTA DA CASA</p>
+          <h1 id="page-title" data-i18n="heading">À mesa com o Pedro</h1>
+          <p class="intro-copy" data-i18n="intro">Pratos, bebidas e sobremesas. Escolhe uma opção para a explorar em 3D.</p>
         </div>
-      </div>
-    </section>
-    <button class="button primary" id="open-ar">Abrir câmara AR</button>
-    <dialog id="camera-dialog" style="width:min(95vw,700px)">
-      <button class="button secondary" id="close-ar">Fechar câmara</button>
-      <div><button class="button secondary" id="ar-left">Rodar à esquerda</button> <button class="button secondary" id="ar-right">Rodar à direita</button> <button class="button secondary" id="ar-minus">-</button> <button class="button secondary" id="ar-plus">+</button></div>
-      <button class="button secondary" id="ar-photo">Guardar fotografia</button>
-      <p id="marker-status" role="status">A procurar o marcador Hiro</p>
-      <div id="ar-host" style="height:65vh;position:relative"></div>
-    </dialog>
-  </main>
-  <script type="module">
-    import { MenuViewer } from './src/viewer.js';
-    import { ARViewer } from './src/ar-viewer.js';
-    import { validateMenu } from './src/catalog.js';
-    const menu = validateMenu(await (await fetch('./data/menu.json')).json());
-    const viewer = new MenuViewer(document.querySelector('#model-view'));
-    const select = document.querySelector('#dish-select');
-    for (const item of menu.items) select.add(new Option(item.name, item.id));
-    function show() {
-      const item = menu.items.find(entry => entry.id === select.value);
-      document.querySelector('#dish-name').textContent = item.name;
-      viewer.show(item);
-    }
-    select.addEventListener('change', show);
-    document.querySelector('#left').addEventListener('click', () => viewer.rotate(-1));
-    document.querySelector('#right').addEventListener('click', () => viewer.rotate(1));
-    let ar;
-    const dialog = document.querySelector('#camera-dialog');
-    document.querySelector('#open-ar').addEventListener('click', () => {
-      dialog.showModal();
-      ar = new ARViewer(document.querySelector('#ar-host'), {
-        onPhoto: blob => {
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url; link.download = 'prato-AR.png'; link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 10000);
-        },
-        onPhotoError: () => { document.querySelector('#marker-status').textContent = 'Não foi possível guardar a fotografia'; },
-        onCameraError: () => { document.querySelector('#marker-status').textContent = 'Câmara indisponível'; },
-        onMarker: found => { document.querySelector('#marker-status').textContent = found ? 'Marcador encontrado' : 'A procurar o marcador Hiro'; }
-      });
-      ar.show(menu.items.find(item => item.id === select.value));
-    });
-    document.querySelector('#ar-left').onclick = () => ar?.rotate(-1);
-    document.querySelector('#ar-right').onclick = () => ar?.rotate(1);
-    document.querySelector('#ar-minus').onclick = () => ar?.changeZoom(-1);
-    document.querySelector('#ar-plus').onclick = () => ar?.changeZoom(1);
-    document.querySelector('#ar-photo').onclick = () => ar?.capture();
-    document.querySelector('#close-ar').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => { ar?.destroy(); ar = undefined; });
-    show();
-  </script>
+        <div class="intro-note" aria-hidden="true"><span>CP</span><small data-i18n="motto">DESDE A PRIMEIRA GARFADA</small></div>
+      </section>
+      <section id="menu" aria-label="Ementa interativa" data-i18n-attr="aria-label:interactive">
+        <div class="menu-toolbar">
+          <div class="categories" id="categories" role="group" aria-label="Categorias da ementa" data-i18n-attr="aria-label:categories"></div>
+          <span class="menu-count" id="menu-count"></span>
+        </div>
+        <div id="fatal-error" class="notice" role="alert" hidden><strong data-i18n="error">Não foi possível abrir a ementa.</strong><p data-i18n="connection">Verifica a ligação e tenta novamente.</p><button class="button secondary" id="reload" data-i18n="retry">Tentar novamente</button></div>
+        <div class="product-layout" id="product-layout" hidden>
+          <section class="stage" id="preview-stage" aria-label="Visualização 3D do produto" data-i18n-attr="aria-label:preview">
+            <div class="stage-label"><span class="status-dot"></span> <span data-i18n="explore">EXPLORAR EM 3D</span></div>
+            <div id="preview-viewport" class="viewport"></div>
+            <div class="stage-message" id="preview-message" role="status" aria-live="polite"><span class="spinner"></span><span>A preparar o teu prato…</span></div>
+            <div class="stage-controls" aria-label="Controlos do modelo 3D" data-i18n-attr="aria-label:controls">
+              <button class="icon-button" data-action="rotate-left" aria-label="Rodar para a esquerda">↶</button>
+              <button class="icon-button" data-action="rotate-right" aria-label="Rodar para a direita">↷</button>
+              <span class="control-divider"></span>
+              <button class="icon-button" data-action="zoom-out" aria-label="Diminuir modelo">−</button>
+              <button class="icon-button" data-action="zoom-in" aria-label="Aumentar modelo">+</button>
+              <button class="icon-button" data-action="reset" aria-label="Repor vista">⟲</button>
+            </div>
+            <p class="stage-hint" data-i18n="gesturePreview">Arrasta para rodar · Usa + e − para aproximar</p>
+          </section>
+          <article class="product-info" aria-labelledby="product-name">
+            <div class="product-overline"><span id="product-category"></span><span id="product-index"></span></div>
+            <h2 id="product-name"></h2>
+            <p class="product-description" id="product-description"></p>
+            <p class="price" id="product-price"></p>
+            <div class="ingredients-summary"><span class="leaf-icon" aria-hidden="true">⌁</span><p id="ingredient-summary"></p></div>
+            <button class="ingredients-link" id="ingredients-button"><span data-i18n="ingredientsLink">Conhecer os ingredientes</span> <span aria-hidden="true">↗</span></button>
+            <div class="product-actions">
+              <button class="button primary" id="enter-ar"><span aria-hidden="true">⌗</span> <span data-i18n="viewAR">Ver na minha mesa</span> <span aria-hidden="true">↗</span></button>
+              <p class="action-caption" data-i18n="cameraHint">Ativa a câmara e aponta para o marcador na carta.</p>
+            </div>
+            <div class="product-navigation">
+              <button class="navigation-button" data-action="previous" aria-label="Produto anterior"><span aria-hidden="true">←</span> <span data-i18n="previous">Anterior</span></button>
+              <span class="navigation-dots" id="navigation-dots" aria-hidden="true"></span>
+              <button class="navigation-button" data-action="next" aria-label="Produto seguinte"><span data-i18n="next">Seguinte</span> <span aria-hidden="true">→</span></button>
+            </div>
+          </article>
+        </div>
+        <div class="selection-heading"><h2 data-i18n="onMenu">Na carta</h2><p data-i18n="select">Seleciona uma opção</p></div>
+        <div class="product-list" id="product-list" aria-label="Produtos desta categoria" data-i18n-attr="aria-label:products"></div>
+      </section>
+    </main>
+    <footer class="wrap footer"><span>Cantinho <i>do</i> Pedro</span><p data-i18n="footer">Projeto académico · Carta demonstrativa</p><button class="text-button" id="about-button" data-i18n="about">Sobre a carta</button></footer>
+  </div>
+
+  <section id="ar-overlay" class="ar-overlay" aria-label="Ementa em realidade aumentada" data-i18n-attr="aria-label:ar" hidden>
+    <div id="ar-viewport" class="ar-viewport"></div>
+    <div class="ar-top"><button class="button ar-back" id="exit-ar">← <span data-i18n="back">Voltar à ementa</span></button><span class="tracking-badge" id="tracking-status" role="status" data-i18n="connecting">A ligar a câmara…</span></div>
+    <div class="marker-guide" id="marker-guide"><div class="marker-frame"><img src="./assets/hiro.png" alt="Exemplo do marcador Hiro que deves enquadrar" data-i18n-attr="alt:markerAlt"></div><h2 data-i18n="guide">Aponta para o marcador da carta</h2><p data-i18n="guideText">Mantém a carta bem iluminada e o quadrado inteiro visível.</p></div>
+    <div class="ar-model-message" id="ar-model-message" role="status" hidden></div>
+    <div class="ar-bottom"><div class="ar-control-row"><button class="icon-button" data-action="rotate-left" aria-label="Rodar para a esquerda">↶</button><button class="icon-button" data-action="rotate-right" aria-label="Rodar para a direita">↷</button><button class="icon-button" data-action="zoom-out" aria-label="Diminuir modelo">−</button><button class="icon-button" data-action="zoom-in" aria-label="Aumentar modelo">+</button><button class="icon-button" data-action="reset" aria-label="Repor vista">⟲</button></div>
+      <div class="ar-product"><div><small id="ar-category"></small><h2 id="ar-product-name"></h2><p id="ar-price"></p></div><button class="button secondary" id="ar-ingredients" data-i18n="ingredients">Ingredientes</button><button class="icon-button" id="ar-photo" aria-label="Guardar fotografia AR" data-i18n-attr="aria-label:photo">📷</button></div>
+      <p class="ar-gesture-hint" data-i18n="arGesture">Desliza para rodar · Usa dois dedos para ampliar</p>
+      <div class="ar-choices" id="ar-choices" aria-label="Escolher produto em AR" data-i18n-attr="aria-label:arChoices"></div>
+      <p class="sr-only" id="ar-photo-status" role="status" aria-live="polite"></p>
+      <div class="ar-navigation"><button class="navigation-button" data-action="previous">← <span data-i18n="previous">Anterior</span></button><span id="ar-index"></span><button class="navigation-button" data-action="next"><span data-i18n="next">Seguinte</span> →</button></div>
+    </div>
+  </section>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header"><p class="eyebrow" id="dialog-eyebrow"></p><button id="close-dialog" class="icon-button" aria-label="Fechar janela" data-i18n-attr="aria-label:close">×</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript><p class="notice" data-i18n="noScript">Ativa o JavaScript para explorar a ementa e os modelos 3D.</p></noscript>
 </body>
 </html>

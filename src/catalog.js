@@ -1,4 +1,5 @@
-export const euro = value => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(value);
+import { getLanguage } from './i18n.js';
+export const euro = value => new Intl.NumberFormat(getLanguage() === 'pt' ? 'pt-PT' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(value);
 export function validateMenu(menu) {
   if (!menu?.restaurant?.name || !Array.isArray(menu.categories) || !Array.isArray(menu.items) || !menu.items.length) throw new Error('Ementa incompleta.');
   const categories = new Set(menu.categories.map(category => category.id));
