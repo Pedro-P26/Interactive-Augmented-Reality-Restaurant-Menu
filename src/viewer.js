@@ -15,6 +15,8 @@ export class MenuViewer {
   constructor(host, { mode = 'preview', onLoading, onReady, onError, onMarker } = {}) {
     this.host = host; this.mode = mode; this.callbacks = { onLoading, onReady, onError, onMarker };
     this.yaw = 0; this.zoom = 1; this.sequence = 0; this.destroyed = false;
+    this.markerFound = false;
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const scene = this.scene = document.createElement('a-scene');
     scene.setAttribute('embedded', '');
     scene.setAttribute('vr-mode-ui', 'enabled: false');
@@ -49,8 +51,20 @@ export class MenuViewer {
       marker.setAttribute('smoothThreshold', '2');
       marker.setAttribute('size', '1');
       marker.setAttribute('emitevents', 'true');
-      marker.addEventListener('markerFound', () => onMarker?.(true));
-      marker.addEventListener('markerLost', () => onMarker?.(false));
+      marker.addEventListener('markerFound', () => {
+        this.markerFound = true;
+        this.enterARModel();
+        onMarker?.(true);
+      });
+      marker.addEventListener('markerLost', () => {
+        this.markerFound = false;
+        if (this.entity) {
+          this.entity.removeAttribute('animation__entry');
+          this.entity.object3D.scale.setScalar(1);
+          this.entity.object3D.position.y = 0;
+        }
+        onMarker?.(false);
+      });
       marker.append(this.rig); scene.append(marker);
     } else {
       camera.setAttribute('position', '0 1.65 3.9');
@@ -81,6 +95,34 @@ export class MenuViewer {
       host.addEventListener('pointercancel', this.onUp);
     }
     this.sceneReady.then(() => this.resize());
+    if (mode === 'ar') this.motionFrame = requestAnimationFrame(time => this.animateAR(time));
+  }
+
+  enterARModel() {
+    if (this.mode !== 'ar' || !this.markerFound || this.entity?.dataset.loaded !== 'true') return;
+    this.entity.removeAttribute('animation__exit');
+    this.entity.removeAttribute('animation__entry');
+    this.entity.object3D.scale.setScalar(1);
+    if (!this.reducedMotion.matches) {
+      this.entity.setAttribute('animation__entry', 'property: scale; from: 0.05 0.05 0.05; to: 1 1 1; dur: 550; easing: easeOutCubic');
+    }
+    this.motionTime = 0;
+    this.lastMotionFrame = undefined;
+  }
+
+  userInteraction() { this.lastInteraction = performance.now(); }
+
+  animateAR(time) {
+    if (this.destroyed) return;
+    this.motionFrame = requestAnimationFrame(next => this.animateAR(next));
+    const delta = this.lastMotionFrame === undefined ? 0 : Math.min((time - this.lastMotionFrame) / 1000, .05);
+    this.lastMotionFrame = time;
+    if (!this.markerFound || this.entity?.dataset.loaded !== 'true' || this.reducedMotion.matches) return;
+    this.motionTime = (this.motionTime ?? 0) + delta;
+    this.entity.object3D.position.y = .035 * (1 - Math.cos(this.motionTime * Math.PI / 1.8)) / 2;
+    if (this.lastInteraction !== undefined && time - this.lastInteraction < 5000) return;
+    this.yaw += delta * Math.PI / 12;
+    this.applyTransform();
   }
 
   resize() {
@@ -110,6 +152,12 @@ export class MenuViewer {
     this.callbacks.onLoading?.();
     await this.sceneReady;
     if (this.destroyed || sequence !== this.sequence) return;
+    if (this.mode === 'ar' && this.markerFound && this.entity?.dataset.loaded === 'true' && !this.reducedMotion.matches) {
+      this.entity.removeAttribute('animation__entry');
+      this.entity.setAttribute('animation__exit', 'property: scale; to: 0.05 0.05 0.05; dur: 220; easing: easeInCubic');
+      await new Promise(resolve => setTimeout(resolve, 220));
+      if (this.destroyed || sequence !== this.sequence) return;
+    }
     this.reset();
     if (this.entity) {
       disposeObject(this.entity.getObject3D('mesh'));
@@ -148,6 +196,7 @@ export class MenuViewer {
       this.rig.setAttribute('position', `0 ${this.mode === 'ar' ? .02 : .04} 0`);
       mesh.updateMatrixWorld(true);
       entity.dataset.loaded = 'true';
+      if (this.mode === 'ar') this.enterARModel();
       this.callbacks.onReady?.();
     }, { once: true });
     entity.addEventListener('model-error', failed, { once: true });
@@ -160,13 +209,14 @@ export class MenuViewer {
     this.rig.object3D.rotation.y = this.yaw;
     this.rig.object3D.scale.setScalar(this.zoom);
   }
-  rotate(direction) { this.yaw += direction * Math.PI / 6; this.applyTransform(); }
-  changeZoom(direction) { this.zoom = Math.max(.65, Math.min(1.6, this.zoom + direction * .15)); this.applyTransform(); }
+  rotate(direction) { this.userInteraction(); this.yaw += direction * Math.PI / 6; this.applyTransform(); }
+  changeZoom(direction) { this.userInteraction(); this.zoom = Math.max(.65, Math.min(1.6, this.zoom + direction * .15)); this.applyTransform(); }
   reset() { this.yaw = 0; this.zoom = 1; this.applyTransform(); }
 
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true; ++this.sequence;
+    cancelAnimationFrame(this.motionFrame);
     this.resizeObserver.disconnect();
     this.host.removeEventListener('pointerdown', this.onDown);
     this.host.removeEventListener('pointermove', this.onMove);

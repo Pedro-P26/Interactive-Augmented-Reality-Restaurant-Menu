@@ -5,6 +5,7 @@ export function createARInteractions(viewer, send) {
   const style = document.createElement('style');
   style.textContent = `html,body{touch-action:none!important}.ar-points{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.ar-point{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:0;background:#713428;color:white;border-radius:20px;min-width:36px;min-height:36px;padding:4px 10px;font:600 13px system-ui;box-shadow:0 2px 8px #0006;white-space:nowrap;touch-action:manipulation}.ar-point[aria-pressed=false]{width:36px;padding:0}.ar-point:focus-visible{outline:3px solid white}`;
   document.head.append(style);
+  style.textContent += `@keyframes ingredient-pulse{0%,100%{transform:translate(-50%,-50%) scale(1);box-shadow:0 2px 8px #0006}50%{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 7px #fff8,0 2px 8px #0006}}.ar-point[aria-pressed=true]{animation:ingredient-pulse 1.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.ar-point[aria-pressed=true]{animation:none}}`;
   let item, found = false, active = -1, buttons = [], animation;
   const pointers = new Map();
   let pinchDistance = 0;
@@ -47,6 +48,7 @@ export function createARInteractions(viewer, send) {
   }
   function down(event) {
     if (event.target.closest('button') || event.button !== 0 || !found) return;
+    viewer.userInteraction();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     document.documentElement.setPointerCapture?.(event.pointerId);
     pinchDistance = distance();
@@ -54,6 +56,7 @@ export function createARInteractions(viewer, send) {
   function move(event) {
     const previous = pointers.get(event.pointerId);
     if (!previous) return;
+    viewer.userInteraction();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) viewer.yaw += (event.clientX - previous.x) * .009;
     else {
