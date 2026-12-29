@@ -37,6 +37,7 @@
     <button class="button primary" id="open-ar">Abrir câmara AR</button>
     <dialog id="camera-dialog" style="width:min(95vw,700px)">
       <button class="button secondary" id="close-ar">Fechar câmara</button>
+      <div><button class="button secondary" id="ar-left">Rodar à esquerda</button> <button class="button secondary" id="ar-right">Rodar à direita</button> <button class="button secondary" id="ar-minus">-</button> <button class="button secondary" id="ar-plus">+</button></div>
       <p id="marker-status" role="status">A procurar o marcador Hiro</p>
       <div id="ar-host" style="height:65vh;position:relative"></div>
     </dialog>
@@ -67,6 +68,10 @@
       });
       ar.show(menu.items.find(item => item.id === select.value));
     });
+    document.querySelector('#ar-left').onclick = () => ar?.rotate(-1);
+    document.querySelector('#ar-right').onclick = () => ar?.rotate(1);
+    document.querySelector('#ar-minus').onclick = () => ar?.changeZoom(-1);
+    document.querySelector('#ar-plus').onclick = () => ar?.changeZoom(1);
     document.querySelector('#close-ar').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => { ar?.destroy(); ar = undefined; });
     show();
