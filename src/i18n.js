@@ -8,9 +8,17 @@ const messages = {
     rotateLeft: 'Rodar para a esquerda', rotateRight: 'Rodar para a direita', zoomOut: 'Diminuir modelo', zoomIn: 'Aumentar modelo', reset: 'Repor vista',
     gesturePreview: 'Arrasta para rodar · Usa + e − para aproximar', ingredients: 'Ingredientes', ingredientsLink: 'Conhecer os ingredientes',
     viewAR: 'Ver na minha mesa', cameraHint: 'Ativa a câmara e aponta para o marcador na carta.', previous: 'Anterior', next: 'Seguinte', previousLabel: 'Produto anterior', nextLabel: 'Produto seguinte',
+    alsoContains: 'Leva também:', rotateUp: 'Rodar para cima', rotateDown: 'Rodar para baixo', sound: 'Som', photoShort: 'Foto', listenShort: 'Ouvir', stopShort: 'Parar',
+    markerLost: 'Marcador perdido. Aponta de novo para a carta', statusRotate: 'A rodar o prato', statusReset: 'Vista reposta',
+    statusZoom: percent => `Tamanho: ${percent}%`, statusZoomMin: percent => `Tamanho mínimo: ${percent}%`, statusZoomMax: percent => `Tamanho máximo: ${percent}%`,
+    statusLoading: name => `A carregar ${name}…`, statusReady: name => `${name}: pronto a explorar`,
+    panelOpen: 'Ingredientes abertos. Toca numa etiqueta', panelClosed: 'Ingredientes fechados',
+    capturing: 'A captar…', photoTitle: 'A tua fotografia', photoAlt: name => `Fotografia de ${name} em realidade aumentada`, save: 'Guardar', closeShort: 'Fechar', saving: 'A guardar…',
+    photoSaved: 'Fotografia guardada na galeria', photoShared: 'Fotografia enviada para a opção escolhida', photoDownloading: 'Download iniciado. Vê a pasta Transferências', photoCancelled: 'A fotografia não foi guardada', photoSaveError: 'Não foi possível guardar a fotografia. Tenta novamente.',
+    narrating: 'A ler a descrição', narrationStopped: 'Narração parada', narrationError: 'A leitura em voz alta não está disponível neste dispositivo.', soundOn: 'Som ligado', soundOff: 'Som desligado',
     onMenu: 'Na carta', select: 'Seleciona uma opção', products: 'Produtos desta categoria', footer: 'Projeto académico · Carta demonstrativa', about: 'Sobre a carta',
     ar: 'Ementa em realidade aumentada', back: 'Voltar à ementa', connecting: 'A ligar a câmara…', guide: 'Aponta para o marcador da carta', guideText: 'Mantém a carta bem iluminada e o quadrado inteiro visível.', markerAlt: 'Exemplo do marcador Hiro que deves enquadrar',
-    photo: 'Guardar fotografia AR', arGesture: 'Desliza para rodar · Usa dois dedos para ampliar', arChoices: 'Escolher produto em AR', close: 'Fechar janela', noScript: 'Ativa o JavaScript para explorar a ementa e os modelos 3D.',
+    photo: 'Tirar fotografia AR', arGesture: 'Desliza em qualquer direção para rodar · Dois dedos para ampliar', arChoices: 'Escolher produto em AR', close: 'Fechar janela', noScript: 'Ativa o JavaScript para explorar a ementa e os modelos 3D.',
     choices: n => `${n} escolhas à tua espera`, of: 'de', loadingModel: 'A carregar o produto…', modelError: 'O modelo não carregou.', previewError: 'O modelo 3D não carregou. Podes continuar a consultar os ingredientes.',
     discover: 'À DESCOBERTA DO SABOR', listen: '▷ Ouvir descrição', stop: '■ Parar descrição',
     helpTitle: 'Uma nova perspetiva à mesa.', steps: [
@@ -18,8 +26,8 @@ const messages = {
       ['Descobre os ingredientes.', 'Abre os detalhes de cada produto. Podes também ouvir a descrição, quando o navegador o permitir.'],
       ['Leva a experiência para a mesa.', 'Toca em “Ver na minha mesa”, permite o acesso à câmara e aponta para o marcador quadrado Hiro na carta.']],
     openCard: 'Abrir carta com marcador ↗', markerHelp: 'A carta pode estar impressa ou aberta noutro ecrã. Mantém o marcador inteiro visível e evita reflexos.',
-    aboutText: 'Restaurante fictício criado para este projeto académico. Os produtos, receitas e preços são demonstrativos.', aboutTech: 'A carta utiliza A-Frame e AR.js para apresentar os modelos 3D e a realidade aumentada. As proporções apresentadas são ilustrativas.', credits: 'Consultar fontes e créditos ↗',
-    found: 'Marcador encontrado', searching: 'À procura do marcador', photoReady: 'Fotografia preparada para guardar.', photoError: 'Não foi possível captar a fotografia. Verifica se o marcador está visível.',
+    aboutText: 'Restaurante fictício criado para este projeto académico. Os produtos, receitas e preços são demonstrativos.', aboutTech: 'A carta utiliza A-Frame e AR.js para apresentar os modelos 3D e a realidade aumentada. As proporções apresentadas são ilustrativas.',
+    found: 'Marcador encontrado', searching: 'À procura do marcador', photoError: 'Não foi possível captar a fotografia. Verifica se o marcador está visível.',
     cameraUnavailable: 'CÂMARA INDISPONÍVEL', cameraTitle: 'Vamos resolver isto.', continue: 'Continuar a explorar', cameraDenied: 'Não foi possível aceder à câmara. Permite o acesso nas definições do navegador e volta a tentar.',
     cameraTimeout: 'A câmara não respondeu. Verifica a autorização de acesso e se está a ser utilizada por outra aplicação.',
     cameraNative: 'Este dispositivo não disponibiliza a câmara à experiência AR. Verifica a permissão de câmara e atualiza o Android System WebView.',
@@ -38,9 +46,17 @@ const messages = {
     rotateLeft: 'Rotate left', rotateRight: 'Rotate right', zoomOut: 'Zoom out', zoomIn: 'Zoom in', reset: 'Reset view',
     gesturePreview: 'Drag to rotate · Use + and − to zoom', ingredients: 'Ingredients', ingredientsLink: 'See ingredients',
     viewAR: 'View at my table', cameraHint: 'Enable the camera and point it at the marker on the menu.', previous: 'Previous', next: 'Next', previousLabel: 'Previous product', nextLabel: 'Next product',
+    alsoContains: 'Also contains:', rotateUp: 'Rotate up', rotateDown: 'Rotate down', sound: 'Sound', photoShort: 'Photo', listenShort: 'Listen', stopShort: 'Stop',
+    markerLost: 'Marker lost. Point at the menu again', statusRotate: 'Rotating the dish', statusReset: 'View reset',
+    statusZoom: percent => `Size: ${percent}%`, statusZoomMin: percent => `Minimum size: ${percent}%`, statusZoomMax: percent => `Maximum size: ${percent}%`,
+    statusLoading: name => `Loading ${name}…`, statusReady: name => `${name}: ready to explore`,
+    panelOpen: 'Ingredients open. Tap a label', panelClosed: 'Ingredients closed',
+    capturing: 'Taking photo…', photoTitle: 'Your photo', photoAlt: name => `Photo of ${name} in augmented reality`, save: 'Save', closeShort: 'Close', saving: 'Saving…',
+    photoSaved: 'Photo saved to the gallery', photoShared: 'Photo sent to the option you chose', photoDownloading: 'Download started. Check your Downloads folder', photoCancelled: 'The photo was not saved', photoSaveError: 'The photo could not be saved. Try again.',
+    narrating: 'Reading the description', narrationStopped: 'Narration stopped', narrationError: 'Reading aloud is not available on this device.', soundOn: 'Sound on', soundOff: 'Sound off',
     onMenu: 'On the menu', select: 'Select an item', products: 'Products in this category', footer: 'Academic project · Sample menu', about: 'About the menu',
     ar: 'Augmented reality menu', back: 'Back to menu', connecting: 'Starting camera…', guide: 'Point at the menu marker', guideText: 'Keep the menu well lit and the entire square visible.', markerAlt: 'Example of the Hiro marker to frame',
-    photo: 'Save AR photo', arGesture: 'Swipe to rotate · Use two fingers to zoom', arChoices: 'Choose a product in AR', close: 'Close dialog', noScript: 'Enable JavaScript to explore the menu and 3D models.',
+    photo: 'Take AR photo', arGesture: 'Swipe in any direction to rotate · Two fingers to zoom', arChoices: 'Choose a product in AR', close: 'Close dialog', noScript: 'Enable JavaScript to explore the menu and 3D models.',
     choices: n => `${n} items to explore`, of: 'of', loadingModel: 'Loading product…', modelError: 'The model could not be loaded.', previewError: 'The 3D model could not be loaded. You can still view the ingredients.',
     discover: 'DISCOVER THE FLAVOUR', listen: '▷ Listen to description', stop: '■ Stop description',
     helpTitle: 'A new perspective at the table.', steps: [
@@ -48,8 +64,8 @@ const messages = {
       ['Discover the ingredients.', 'Open the details of each product. You can also listen to the description if your browser supports it.'],
       ['Bring it to the table.', 'Tap “View at my table”, allow camera access and point at the square Hiro marker on the menu.']],
     openCard: 'Open menu with marker ↗', markerHelp: 'The menu can be printed or displayed on another screen. Keep the whole marker visible and avoid reflections.',
-    aboutText: 'A fictional restaurant created for this academic project. Products, recipes and prices are for demonstration.', aboutTech: 'The menu uses A-Frame and AR.js to display 3D models and augmented reality. The proportions shown are illustrative.', credits: 'View sources and credits ↗',
-    found: 'Marker found', searching: 'Searching for marker', photoReady: 'Photo ready to save.', photoError: 'The photo could not be captured. Check that the marker is visible.',
+    aboutText: 'A fictional restaurant created for this academic project. Products, recipes and prices are for demonstration.', aboutTech: 'The menu uses A-Frame and AR.js to display 3D models and augmented reality. The proportions shown are illustrative.',
+    found: 'Marker found', searching: 'Searching for marker', photoError: 'The photo could not be captured. Check that the marker is visible.',
     cameraUnavailable: 'CAMERA UNAVAILABLE', cameraTitle: 'Let’s resolve this.', continue: 'Continue exploring', cameraDenied: 'Camera access failed. Allow access in your browser settings and try again.',
     cameraTimeout: 'The camera did not respond. Check its permission and whether another application is using it.',
     cameraNative: 'This device does not provide camera access to AR. Check camera permission and update Android System WebView.',
@@ -74,7 +90,7 @@ export function applyLanguage() {
     }
   });
   document.querySelectorAll('[data-language]').forEach(el => { el.value = language; });
-  const actions = { 'rotate-left': 'rotateLeft', 'rotate-right': 'rotateRight', 'zoom-out': 'zoomOut', 'zoom-in': 'zoomIn', reset: 'reset', previous: 'previousLabel', next: 'nextLabel' };
+  const actions = { 'rotate-left': 'rotateLeft', 'rotate-right': 'rotateRight', 'rotate-up': 'rotateUp', 'rotate-down': 'rotateDown', 'zoom-out': 'zoomOut', 'zoom-in': 'zoomIn', reset: 'reset', previous: 'previousLabel', next: 'nextLabel' };
   document.querySelectorAll('[data-action]').forEach(el => {
     if (actions[el.dataset.action]) el.setAttribute('aria-label', t(actions[el.dataset.action]));
   });

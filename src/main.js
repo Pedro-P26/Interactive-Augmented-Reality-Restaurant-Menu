@@ -4,6 +4,8 @@ import { ARViewer } from './ar-viewer.js';
 import { isNativeApp, connectAndroidLifecycle } from './mobile.js';
 import { getLanguage, initLanguage, t } from './i18n.js';
 import { localizeMenu } from './menu-translations.js';
+import { canNarrate, isNarrating, narrate, stopNarration } from './narration.js';
+import { savePhoto } from './photo.js';
 
 const $ = selector => document.querySelector(selector);
 const elements = {
@@ -11,11 +13,13 @@ const elements = {
   previewMessage: $('#preview-message'), dialog: $('#detail-dialog'), dialogBody: $('#dialog-body'),
 };
 let menu, sourceMenu, selected, previewViewer, arViewer, mode = 'preview', startingAR = false, cameraTimer;
-let speechButton, dialogTrigger;
+let speechButton, speechStatus, dialogTrigger, toastTimer, lostTimer, markerVisible = false, panelOpen = false;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem('cantinho-sound') !== 'off'; } catch {}
 initLanguage();
 window.addEventListener('menulanguagechange', () => {
   if (!sourceMenu) return;
-  speechSynthesisSafeCancel();
+  stopNarration();
   const id = selected.id;
   menu = localizeMenu(sourceMenu);
   selected = menu.items.find(item => item.id === id);
@@ -23,9 +27,21 @@ window.addEventListener('menulanguagechange', () => {
     button.textContent = categoryName(menu, button.dataset.category);
   });
   render();
-  if (mode === 'ar') arViewer?.show(selected);
+  if (mode === 'ar') arViewer?.show(selected, t('alsoContains'));
+  updateActions();
 });
 const announce = text => { $('#announcement').textContent = text; };
+
+// Camera status message. With duration 0, it stays until the next message.
+function toast(text, duration = 2200) {
+  if (mode !== 'ar') return;
+  clearTimeout(toastTimer);
+  const element = $('#ar-toast');
+  element.textContent = text;
+  element.classList.toggle('visible', !!text);
+  if (text && duration) toastTimer = setTimeout(() => toast(''), duration);
+}
+const ERROR_DURATION = 5000;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -97,7 +113,7 @@ function render() {
     const image = new Image();
     image.src = item.image; image.alt = ''; image.width = 224; image.height = 160;
     image.loading = 'lazy';
-    image.addEventListener('error', () => { picture.replaceChildren(node('span', 'picture-fallback', 'M&S')); }, { once: true });
+    image.addEventListener('error', () => { picture.replaceChildren(node('span', 'picture-fallback', 'CP')); }, { once: true });
     picture.append(image);
     const info = node('span', 'product-card-info');
     info.append(node('strong', '', item.name), node('span', '', euro(item.price)));
@@ -112,14 +128,14 @@ function render() {
 function select(item) {
   if (!item || selected.id === item.id) return;
   selected = item;
-  speechSynthesisSafeCancel();
+  stopNarration();
   render(); updateHistory();
-  (mode === 'ar' ? arViewer : previewViewer)?.show(item);
+  (mode === 'ar' ? arViewer : previewViewer)?.show(item, t('alsoContains'));
   announce(`${item.name}, ${euro(item.price)}`);
 }
 
 function openDialog(kind, title, trigger) {
-  speechSynthesisSafeCancel();
+  stopNarration();
   dialogTrigger = trigger ?? document.activeElement;
   $('#dialog-eyebrow').textContent = kind;
   elements.dialogBody.replaceChildren(node('h2', '', title));
@@ -133,24 +149,86 @@ function showIngredients(trigger) {
   const list = node('ul', 'ingredient-list');
   for (const ingredient of selected.ingredients) list.append(node('li', '', ingredient));
   elements.dialogBody.append(node('h3', '', t('ingredients')), list);
-  if ('speechSynthesis' in window) {
+  if (canNarrate()) {
     speechButton = node('button', 'button secondary', t('listen'));
-    speechButton.addEventListener('click', () => {
-      if (speechSynthesis.speaking) { speechSynthesisSafeCancel(); return; }
-      const utterance = new SpeechSynthesisUtterance(`${selected.name}. ${selected.description} ${t('ingredients')}: ${selected.ingredients.join(', ')}.`);
-      utterance.lang = getLanguage() === 'pt' ? 'pt-PT' : 'en-GB'; utterance.rate = .95;
-      const voice = speechSynthesis.getVoices().find(voice => voice.lang === utterance.lang);
-      if (voice) utterance.voice = voice;
-      speechButton.textContent = t('stop');
-      utterance.onend = utterance.onerror = () => { speechButton.textContent = t('listen'); };
-      speechSynthesis.speak(utterance);
-    });
-    elements.dialogBody.append(speechButton);
+    speechButton.addEventListener('click', toggleNarration);
+    speechStatus = node('p', 'speech-status'); speechStatus.setAttribute('role', 'status');
+    elements.dialogBody.append(speechButton, speechStatus);
   }
 }
-function speechSynthesisSafeCancel() {
-  window.speechSynthesis?.cancel();
-  if (speechButton) speechButton.textContent = t('listen');
+function toggleNarration() {
+  if (isNarrating()) { stopNarration(); return; }
+  if (!canNarrate()) { toast(t('narrationError'), ERROR_DURATION); return; }
+  const text = `${selected.name}. ${selected.description} ${t('ingredients')}: ${selected.ingredients.join(', ')}.`;
+  if (speechStatus) speechStatus.textContent = '';
+  narrate(text, getLanguage() === 'pt' ? 'pt-PT' : 'en-GB', ({ stopped, failed }) => {
+    updateActions();
+    if (failed) {
+      toast(t('narrationError'), ERROR_DURATION);
+      if (speechStatus) speechStatus.textContent = t('narrationError');
+    }
+    else if (stopped) toast(t('narrationStopped'));
+  });
+  toast(t('narrating'));
+  updateActions();
+}
+function updateActions() {
+  const speaking = isNarrating();
+  if (speechButton) speechButton.textContent = t(speaking ? 'stop' : 'listen');
+  $('#ar-listen').hidden = !canNarrate();
+  $('#ar-listen').setAttribute('aria-pressed', String(speaking));
+  $('#ar-listen-label').textContent = t(speaking ? 'stopShort' : 'listenShort');
+  $('#ar-sound').setAttribute('aria-pressed', String(soundEnabled));
+  $('#ar-ingredients').setAttribute('aria-pressed', String(panelOpen));
+  $('#ar-ingredients-label').textContent = t(panelOpen ? 'closeShort' : 'ingredients');
+  elements.overlay.classList.toggle('panel-open', panelOpen);
+}
+// Tell the scene how much space is free between the bars, so the information is not covered.
+function updateInsets() {
+  if (mode !== 'ar') return;
+  const top = $('.ar-top').getBoundingClientRect().bottom;
+  $('#ar-toast').style.top = `${top}px`;
+  arViewer?.setInsets({
+    top: top + 40,
+    bottom: innerHeight - $('.ar-bottom').getBoundingClientRect().top - parseFloat(getComputedStyle($('.ar-bottom')).paddingTop),
+  });
+}
+function showStatus({ code, percent, limit }) {
+  if (code === 'rotate') toast(t('statusRotate'));
+  if (code === 'reset') toast(t('statusReset'));
+  if (code === 'zoom') toast(t(limit === 'min' ? 'statusZoomMin' : limit === 'max' ? 'statusZoomMax' : 'statusZoom')(percent));
+}
+// Screen readers cannot read 3D text, so it is also announced in HTML.
+function updatePanel({ open, selected: index }) {
+  const changed = open !== panelOpen;
+  panelOpen = open;
+  updateActions();
+  const point = selected.points?.[index];
+  if (changed) toast(t(open ? 'panelOpen' : 'panelClosed'));
+  if (point) announce(`${point.ingredient}. ${point.note}`);
+  else if (open) announce(`${selected.name}. ${t('ingredients')}: ${selected.ingredients.join(', ')}.`);
+}
+function showPhoto(blob) {
+  toast('');
+  const name = selected.id;
+  const url = URL.createObjectURL(blob);
+  openDialog(t('photoShort').toUpperCase(), t('photoTitle'), $('#ar-photo'));
+  const image = new Image(); image.src = url; image.alt = t('photoAlt')(selected.name); image.className = 'photo-preview';
+  const status = node('p', 'photo-status'); status.setAttribute('role', 'status');
+  const save = node('button', 'button primary', t('save'));
+  const close = node('button', 'button secondary', t('closeShort'));
+  const actions = node('div', 'photo-actions'); actions.append(save, close);
+  save.addEventListener('click', async () => {
+    save.disabled = true; status.textContent = t('saving');
+    try {
+      const result = await savePhoto(blob, `cantinho-${name}-${Date.now()}.png`);
+      status.textContent = t({ saved: 'photoSaved', shared: 'photoShared', downloading: 'photoDownloading', cancelled: 'photoCancelled' }[result]);
+      save.disabled = result === 'saved';
+    } catch (error) { console.error(error); status.textContent = t('photoSaveError'); save.disabled = false; }
+  });
+  close.addEventListener('click', closeDialog);
+  elements.dialog.addEventListener('close', () => URL.revokeObjectURL(url), { once: true });
+  elements.dialogBody.append(image, status, actions);
 }
 function showHelp(trigger) {
   openDialog(t('help').toUpperCase(), t('helpTitle'), trigger);
@@ -171,14 +249,21 @@ function showAbout(trigger) {
   openDialog(t('about').toUpperCase(), 'Cantinho do Pedro', trigger);
   elements.dialogBody.append(node('p', '', t('aboutText')));
   elements.dialogBody.append(node('p', '', t('aboutTech')));
-  const link = node('a', 'ingredients-link', t('credits'));
-  link.href = './docs/MODELOS-E-CREDITOS.md'; link.target = '_blank'; link.rel = 'noopener';
-  if (!isNativeApp()) elements.dialogBody.append(link);
 }
 
 function updateMarker(found) {
   if (mode !== 'ar') return;
   $('#ar-photo').disabled = !found;
+  clearTimeout(lostTimer);
+  if (!found) {
+    // Brief losses are normal: only warn after one second.
+    if (markerVisible) lostTimer = setTimeout(() => { setMarkerState(false); toast(t('markerLost'), 4000); }, 1000);
+    return;
+  }
+  if (!markerVisible) { setMarkerState(true); toast(`${t('found')}. ${t('arGesture')}`, 4000); }
+}
+function setMarkerState(found) {
+  markerVisible = found;
   $('#tracking-status').textContent = found ? t('found') : t('searching');
   $('#tracking-status').classList.toggle('found', found);
   $('#marker-guide').hidden = found;
@@ -188,7 +273,8 @@ function stopCamera() {
 }
 function exitAR({ focus = true } = {}) {
   clearTimeout(cameraTimer);
-  mode = 'preview'; startingAR = false;
+  clearTimeout(lostTimer); toast(''); stopNarration();
+  mode = 'preview'; startingAR = false; markerVisible = panelOpen = false;
   arViewer?.destroy(); arViewer = undefined;
   stopCamera();
   elements.overlay.hidden = true;
@@ -227,24 +313,25 @@ async function enterAR() {
     $('#tracking-status').classList.remove('found');
     $('#marker-guide').hidden = false;
     $('#ar-photo').disabled = true;
+    updateActions();
     arViewer = new ARViewer($('#ar-viewport'), {
       onMarker: updateMarker,
-      onPhoto: blob => {
-        if (!(blob instanceof Blob)) return;
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a'); link.href = url; link.download = `${selected.id}-AR.png`;
-        document.body.append(link); link.click(); link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-        $('#ar-photo-status').textContent = t('photoReady');
+      onFrameReady: () => { arViewer.setSound(soundEnabled); updateInsets(); },
+      onStatus: showStatus,
+      onPanel: updatePanel,
+      onPhoto: blob => { if (blob instanceof Blob) showPhoto(blob); },
+      onPhotoError: () => toast(t('photoError'), ERROR_DURATION),
+      onCameraReady: () => {
+        clearTimeout(cameraTimer);
+        if (!markerVisible) $('#tracking-status').textContent = t('searching');
       },
-      onPhotoError: () => { $('#ar-photo-status').textContent = t('photoError'); alert(t('photoError')); },
-      onCameraReady: () => { clearTimeout(cameraTimer); updateMarker(false); },
       onCameraError: () => arError(t('cameraDenied')),
-      onLoading: () => message($('#ar-model-message'), t('loadingModel'), { loading: true }),
-      onReady: () => message($('#ar-model-message'), ''),
-      onError: () => message($('#ar-model-message'), t('modelError'), { retry: () => arViewer?.show(selected) }),
+      onLoading: () => { message($('#ar-model-message'), ''); toast(t('statusLoading')(selected.name), 0); },
+      onReady: () => { message($('#ar-model-message'), ''); toast(t('statusReady')(selected.name)); },
+      onError: () => { toast(''); message($('#ar-model-message'), t('modelError'), { retry: () => arViewer?.show(selected, t('alsoContains')) }); },
     });
-    arViewer.show(selected);
+    arViewer.show(selected, t('alsoContains'));
+    updateInsets();
     $('#exit-ar').focus();
     cameraTimer = setTimeout(() => {
       if (mode === 'ar' && !arViewer?.cameraReady) arError(t('cameraTimeout'));
@@ -252,10 +339,10 @@ async function enterAR() {
   } catch (error) { arError(error.message); }
   finally { startingAR = false; $('#enter-ar').disabled = false; }
 }
-window.addEventListener('pagehide', () => { stopCamera(); speechSynthesisSafeCancel(); });
+window.addEventListener('pagehide', () => { stopCamera(); stopNarration(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'ar') exitAR({ focus: false });
-  if (document.hidden) speechSynthesisSafeCancel();
+  if (document.hidden) stopNarration();
 });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && mode === 'ar' && !elements.dialog.open) exitAR(); });
 document.addEventListener('click', event => {
@@ -265,6 +352,8 @@ document.addEventListener('click', event => {
   const viewer = mode === 'ar' ? arViewer : previewViewer;
   if (action === 'rotate-left') viewer?.rotate(-1);
   if (action === 'rotate-right') viewer?.rotate(1);
+  if (action === 'rotate-up') viewer?.rotate(0, -1);
+  if (action === 'rotate-down') viewer?.rotate(0, 1);
   if (action === 'zoom-out') viewer?.changeZoom(-1);
   if (action === 'zoom-in') viewer?.changeZoom(1);
   if (action === 'reset') viewer?.reset();
@@ -272,12 +361,24 @@ document.addEventListener('click', event => {
 $('#help-button').addEventListener('click', event => showHelp(event.currentTarget));
 $('#about-button').addEventListener('click', event => showAbout(event.currentTarget));
 $('#ingredients-button').addEventListener('click', event => showIngredients(event.currentTarget));
-$('#ar-ingredients').addEventListener('click', event => showIngredients(event.currentTarget));
+$('#ar-ingredients').addEventListener('click', event => {
+  if (arViewer?.cameraReady) arViewer.togglePanel(); else showIngredients(event.currentTarget);
+});
+$('#ar-listen').addEventListener('click', toggleNarration);
+$('#ar-sound').addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem('cantinho-sound', soundEnabled ? 'on' : 'off'); } catch {}
+  arViewer?.setSound(soundEnabled); updateActions();
+  toast(t(soundEnabled ? 'soundOn' : 'soundOff'));
+});
+window.addEventListener('resize', updateInsets);
+const barObserver = new ResizeObserver(updateInsets);
+barObserver.observe($('.ar-top')); barObserver.observe($('.ar-bottom'));
 $('#close-dialog').addEventListener('click', closeDialog);
-elements.dialog.addEventListener('close', () => { speechSynthesisSafeCancel(); dialogTrigger?.focus(); });
+elements.dialog.addEventListener('close', () => { stopNarration(); dialogTrigger?.focus(); });
 elements.dialog.addEventListener('click', event => { if (event.target === elements.dialog) { const rect = elements.dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(); } });
 $('#enter-ar').addEventListener('click', enterAR);
-$('#ar-photo').addEventListener('click', () => arViewer?.capture());
+$('#ar-photo').addEventListener('click', () => { toast(t('capturing'), 0); arViewer?.capture(); });
 $('#exit-ar').addEventListener('click', () => exitAR());
 $('#reload').addEventListener('click', () => location.reload());
 
@@ -305,7 +406,7 @@ try {
         if (mode === 'ar') { exitAR(); return true; }
         return false;
       },
-      onBackground: () => { if (mode === 'ar') exitAR({ focus: false }); speechSynthesisSafeCancel(); },
+      onBackground: () => { if (mode === 'ar') exitAR({ focus: false }); stopNarration(); },
       onOpenMenu: id => { if (mode === 'ar') exitAR({ focus: false }); if (elements.dialog.open) closeDialog(); select(menu.items.find(item => item.id === id) ?? menu.items[0]); },
     }).catch(error => console.error('Não foi possível ligar o ciclo de vida Android.', error));
   }

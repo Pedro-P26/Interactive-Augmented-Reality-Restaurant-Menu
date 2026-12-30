@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./src/restaurant.css">
   <link rel="stylesheet" href="./src/language.css">
   <script defer src="./vendor/aframe-1.6.0.min.js"></script>
+  <script defer src="./vendor/capacitor-core-7.6.11.js"></script>
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
@@ -50,6 +51,8 @@
             <div class="stage-controls" aria-label="Controlos do modelo 3D" data-i18n-attr="aria-label:controls">
               <button class="icon-button" data-action="rotate-left" aria-label="Rodar para a esquerda">↶</button>
               <button class="icon-button" data-action="rotate-right" aria-label="Rodar para a direita">↷</button>
+              <button class="icon-button" data-action="rotate-up" aria-label="Rodar para cima">⤒</button>
+              <button class="icon-button" data-action="rotate-down" aria-label="Rodar para baixo">⤓</button>
               <span class="control-divider"></span>
               <button class="icon-button" data-action="zoom-out" aria-label="Diminuir modelo">−</button>
               <button class="icon-button" data-action="zoom-in" aria-label="Aumentar modelo">+</button>
@@ -86,12 +89,17 @@
     <div id="ar-viewport" class="ar-viewport"></div>
     <div class="ar-top"><button class="button ar-back" id="exit-ar">← <span data-i18n="back">Voltar à ementa</span></button><span class="tracking-badge" id="tracking-status" role="status" data-i18n="connecting">A ligar a câmara…</span></div>
     <div class="marker-guide" id="marker-guide"><div class="marker-frame"><img src="./assets/hiro.png" alt="Exemplo do marcador Hiro que deves enquadrar" data-i18n-attr="alt:markerAlt"></div><h2 data-i18n="guide">Aponta para o marcador da carta</h2><p data-i18n="guideText">Mantém a carta bem iluminada e o quadrado inteiro visível.</p></div>
+    <div class="ar-toast" id="ar-toast" role="status" aria-live="polite"></div>
     <div class="ar-model-message" id="ar-model-message" role="status" hidden></div>
-    <div class="ar-bottom"><div class="ar-control-row"><button class="icon-button" data-action="rotate-left" aria-label="Rodar para a esquerda">↶</button><button class="icon-button" data-action="rotate-right" aria-label="Rodar para a direita">↷</button><button class="icon-button" data-action="zoom-out" aria-label="Diminuir modelo">−</button><button class="icon-button" data-action="zoom-in" aria-label="Aumentar modelo">+</button><button class="icon-button" data-action="reset" aria-label="Repor vista">⟲</button></div>
-      <div class="ar-product"><div><small id="ar-category"></small><h2 id="ar-product-name"></h2><p id="ar-price"></p></div><button class="button secondary" id="ar-ingredients" data-i18n="ingredients">Ingredientes</button><button class="icon-button" id="ar-photo" aria-label="Guardar fotografia AR" data-i18n-attr="aria-label:photo">📷</button></div>
-      <p class="ar-gesture-hint" data-i18n="arGesture">Desliza para rodar · Usa dois dedos para ampliar</p>
+    <div class="ar-bottom"><div class="ar-control-row"><button class="icon-button" data-action="rotate-left" aria-label="Rodar para a esquerda">↶</button><button class="icon-button" data-action="rotate-right" aria-label="Rodar para a direita">↷</button><button class="icon-button" data-action="rotate-up" aria-label="Rodar para cima">⤒</button><button class="icon-button" data-action="rotate-down" aria-label="Rodar para baixo">⤓</button><button class="icon-button" data-action="zoom-out" aria-label="Diminuir modelo">−</button><button class="icon-button" data-action="zoom-in" aria-label="Aumentar modelo">+</button><button class="icon-button" data-action="reset" aria-label="Repor vista">⟲</button></div>
+      <div class="ar-product"><div><small id="ar-category"></small><h2 id="ar-product-name"></h2><p id="ar-price"></p></div></div>
+      <div class="ar-actions">
+        <button type="button" id="ar-ingredients" aria-pressed="false"><span aria-hidden="true">☰</span><span id="ar-ingredients-label">Ingredientes</span></button>
+        <button type="button" id="ar-listen" aria-pressed="false"><span aria-hidden="true">▷</span><span id="ar-listen-label">Ouvir</span></button>
+        <button type="button" id="ar-sound" aria-pressed="true"><span aria-hidden="true">♪</span><span data-i18n="sound">Som</span></button>
+        <button type="button" id="ar-photo" aria-label="Tirar fotografia AR" data-i18n-attr="aria-label:photo"><span aria-hidden="true">📷</span><span data-i18n="photoShort">Foto</span></button>
+      </div>
       <div class="ar-choices" id="ar-choices" aria-label="Escolher produto em AR" data-i18n-attr="aria-label:arChoices"></div>
-      <p class="sr-only" id="ar-photo-status" role="status" aria-live="polite"></p>
       <div class="ar-navigation"><button class="navigation-button" data-action="previous">← <span data-i18n="previous">Anterior</span></button><span id="ar-index"></span><button class="navigation-button" data-action="next"><span data-i18n="next">Seguinte</span> →</button></div>
     </div>
   </section>
