@@ -11,7 +11,7 @@ export function safeFile(root, rawUrl) {
   const file = resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
   return file.startsWith(root + sep) ? file : null;
 }
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.dat': 'application/octet-stream', '.hiro': 'text/plain', '.md': 'text/plain; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.glb': 'model/gltf-binary', '.wav': 'audio/wav', '.dat': 'application/octet-stream', '.hiro': 'text/plain', '.md': 'text/plain; charset=utf-8' };
 export function server(root = project) {
   return createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return; }
@@ -35,5 +35,3 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   app.on('error', error => { console.error(error.message); process.exitCode = 1; });
   app.listen(port, host, () => console.log(`Cantinho do Pedro: http://${host}:${port}\nA câmara no telemóvel requer um endereço HTTPS. Consulta o README.`));
 }
-
-
