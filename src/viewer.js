@@ -11,10 +11,16 @@ function disposeObject(object) {
   });
 }
 
+const ZOOM_MIN = .65, ZOOM_MAX = 1.6;
+
+// A-Frame scene for one dish, used by the 3D preview and by the camera view (mode 'ar').
 export class MenuViewer {
   constructor(host, { mode = 'preview', onLoading, onReady, onError, onMarker } = {}) {
     this.host = host; this.mode = mode; this.callbacks = { onLoading, onReady, onError, onMarker };
-    this.yaw = 0; this.zoom = 1; this.sequence = 0; this.destroyed = false;
+    this.zoom = 1; this.sequence = 0; this.destroyed = false;
+    // A quaternion allows rotation in any direction without gimbal lock.
+    this.orientation = new AFRAME.THREE.Quaternion();
+    this.userRotated = false;
     this.markerFound = false;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const scene = this.scene = document.createElement('a-scene');
@@ -79,13 +85,13 @@ export class MenuViewer {
     this.resizeObserver.observe(host);
     this.onDown = event => {
       if (event.button !== 0 || event.target.closest('button')) return;
-      this.pointer = { id: event.pointerId, x: event.clientX, yaw: this.yaw };
+      this.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
       host.setPointerCapture?.(event.pointerId);
     };
     this.onMove = event => {
       if (!this.pointer || this.pointer.id !== event.pointerId) return;
-      this.yaw = this.pointer.yaw + (event.clientX - this.pointer.x) * .009;
-      this.applyTransform();
+      this.drag(event.clientX - this.pointer.x, event.clientY - this.pointer.y);
+      this.pointer.x = event.clientX; this.pointer.y = event.clientY;
     };
     this.onUp = () => { this.pointer = null; };
     if (mode === 'preview') {
@@ -98,6 +104,7 @@ export class MenuViewer {
     if (mode === 'ar') this.motionFrame = requestAnimationFrame(time => this.animateAR(time));
   }
 
+  // Entry animation played when the marker is found.
   enterARModel() {
     if (this.mode !== 'ar' || !this.markerFound || this.entity?.dataset.loaded !== 'true') return;
     this.entity.removeAttribute('animation__exit');
@@ -110,8 +117,6 @@ export class MenuViewer {
     this.lastMotionFrame = undefined;
   }
 
-  userInteraction() { this.lastInteraction = performance.now(); }
-
   animateAR(time) {
     if (this.destroyed) return;
     this.motionFrame = requestAnimationFrame(next => this.animateAR(next));
@@ -120,8 +125,10 @@ export class MenuViewer {
     if (!this.markerFound || this.entity?.dataset.loaded !== 'true' || this.reducedMotion.matches) return;
     this.motionTime = (this.motionTime ?? 0) + delta;
     this.entity.object3D.position.y = .035 * (1 - Math.cos(this.motionTime * Math.PI / 1.8)) / 2;
-    if (this.lastInteraction !== undefined && time - this.lastInteraction < 5000) return;
-    this.yaw += delta * Math.PI / 12;
+    // The dish only spins by itself until the user rotates it or reads the ingredients.
+    if (this.userRotated || this.idlePaused || this.holdStill) return;
+    const THREE = AFRAME.THREE;
+    this.orientation.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), delta * Math.PI / 12));
     this.applyTransform();
   }
 
@@ -185,15 +192,16 @@ export class MenuViewer {
       const center = bounds.getCenter(new THREE.Vector3());
       const largest = Math.max(size.x, size.y, size.z);
       if (!Number.isFinite(largest) || largest <= 0) { parent.add(mesh); failed(); return; }
+      // Normalise the model: same size for every dish, centred on the origin so it rotates around itself.
       const fit = (this.mode === 'ar' ? 1.7 : 1.85) / largest;
       mesh.scale.multiplyScalar(fit);
       mesh.position.x -= center.x * fit;
-      mesh.position.y -= bounds.min.y * fit;
+      mesh.position.y -= center.y * fit;
       mesh.position.z -= center.z * fit;
       parent.add(mesh);
       this.fitSize = size.multiplyScalar(fit);
       this.fitCamera();
-      this.rig.setAttribute('position', `0 ${this.mode === 'ar' ? .02 : .04} 0`);
+      this.applyTransform();
       mesh.updateMatrixWorld(true);
       entity.dataset.loaded = 'true';
       if (this.mode === 'ar') this.enterARModel();
@@ -206,12 +214,37 @@ export class MenuViewer {
   }
 
   applyTransform() {
-    this.rig.object3D.rotation.y = this.yaw;
-    this.rig.object3D.scale.setScalar(this.zoom);
+    const rig = this.rig.object3D;
+    rig.quaternion.copy(this.orientation);
+    rig.scale.setScalar(this.zoom);
+    // Keep the base of the dish resting on the menu while zooming.
+    rig.position.y = (this.mode === 'ar' ? .02 : .04) + (this.fitSize?.y ?? 0) * this.zoom / 2;
   }
-  rotate(direction) { this.userInteraction(); this.yaw += direction * Math.PI / 6; this.applyTransform(); }
-  changeZoom(direction) { this.userInteraction(); this.zoom = Math.max(.65, Math.min(1.6, this.zoom + direction * .15)); this.applyTransform(); }
-  reset() { this.yaw = 0; this.zoom = 1; this.applyTransform(); }
+  // Rotate around the screen axes (in radians) so the dish follows the finger.
+  rotateView(horizontal, vertical) {
+    const THREE = AFRAME.THREE;
+    const camera = this.scene.camera;
+    if (!camera) return;
+    this.userRotated = true;
+    const toParent = this.rig.object3D.parent.getWorldQuaternion(new THREE.Quaternion()).invert()
+      .multiply(camera.getWorldQuaternion(new THREE.Quaternion()));
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(toParent);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(toParent);
+    const turn = new THREE.Quaternion().setFromAxisAngle(up, horizontal)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(right, vertical));
+    this.orientation.premultiply(turn).normalize();
+    this.applyTransform();
+  }
+  drag(dx, dy) { this.rotateView(dx * .009, dy * .009); }
+  rotate(horizontal, vertical = 0) { this.rotateView(horizontal * Math.PI / 6, vertical * Math.PI / 6); }
+  // Returns 'min' or 'max' when the size reaches its limit.
+  setZoom(value) {
+    this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
+    this.applyTransform();
+    return this.zoom === ZOOM_MIN ? 'min' : this.zoom === ZOOM_MAX ? 'max' : null;
+  }
+  changeZoom(direction) { return this.setZoom(this.zoom + direction * .15); }
+  reset() { this.orientation.identity(); this.userRotated = false; this.zoom = 1; this.applyTransform(); }
 
   destroy() {
     if (this.destroyed) return;
