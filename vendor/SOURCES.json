@@ -58,5 +58,11 @@
     "url": "https://raw.githubusercontent.com/AR-js-org/artoolkit5-js/master/LICENSE",
     "ok": true,
     "error": null
+  },
+  {
+    "file": "vendor/capacitor-core-7.6.11.js",
+    "url": "https://cdn.jsdelivr.net/npm/@capacitor/core@7.6.11/dist/capacitor.js",
+    "ok": true,
+    "error": null
   }
 ]

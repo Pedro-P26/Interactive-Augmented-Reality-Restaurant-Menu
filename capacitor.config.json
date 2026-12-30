@@ -1,0 +1,14 @@
+{
+  "appId": "pt.ieu.mesaesabor",
+  "appName": "Cantinho do Pedro",
+  "webDir": "dist",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#f7f5ee",
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

@@ -12,13 +12,13 @@
     "start": "node scripts/server.mjs",
     "build": "node scripts/build.mjs",
     "preview": "node scripts/server.mjs --dist",
-    "test": "node --test tests/catalog.test.mjs",
+    "test": "node --test tests/catalog.test.mjs tests/translations.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:browser:ui": "node tests/browser.mjs ui",
     "check": "node scripts/check.mjs",
     "android:sync": "node scripts/android.mjs sync",
     "android:build": "node scripts/android.mjs build",
-    "android:open": "cap open android",
-    "android:card": "node scripts/export-card.mjs"
+    "android:open": "cap open android"
   },
   "devDependencies": {
     "@capacitor/cli": "7.6.11",
