@@ -6,6 +6,10 @@ export function validateMenu(menu) {
   const ids = new Set();
   for (const item of menu.items) {
     if (!item.id || ids.has(item.id) || !categories.has(item.categoryId) || !item.name || !item.description || !Number.isFinite(item.price) || item.price < 0 || !Array.isArray(item.ingredients) || !item.ingredients.length || !item.model?.path || !/^assets\/modelos\/[a-z0-9-]+\.glb$/.test(item.model.path)) throw new Error('Produto inválido na ementa.');
+    // The position is relative to the centre and size of the model.
+    for (const point of item.points ?? []) {
+      if (!item.ingredients.includes(point.ingredient) || !point.note || !Array.isArray(point.position) || point.position.length !== 3 || !point.position.every(value => Number.isFinite(value) && Math.abs(value) <= .6)) throw new Error('Ponto de ingrediente inválido na ementa.');
+    }
     ids.add(item.id);
   }
   if (menu.categories.some(category => !menu.items.some(item => item.categoryId === category.id))) throw new Error('Categoria vazia.');

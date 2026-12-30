@@ -22,12 +22,27 @@ const ingredients = {
   'farinha de trigo': 'Wheat flour', ovos: 'Eggs', manteiga: 'Butter', fermento: 'Baking powder', 'queijo creme': 'Cream cheese',
   'bolacha de trigo': 'Wheat biscuit', 'frutos vermelhos': 'Berries', baunilha: 'Vanilla', confeitos: 'Sprinkles', cereja: 'Cherry'
 };
+const pointNotes = {
+  'pizza-margherita': ["The sauce base, spread over the dough.", "Cheese melted in pieces.", "Leaves that add aroma to the pizza.", "The base and crust of the pizza."],
+  'hamburguer': ["Holds the filling, above and below.", "Melted over the beef.", "The main part of the burger.", "Slices that add freshness.", "A crisp layer under the tomato."],
+  'esparguete': ["Used in the meatballs.", "Leaves placed on top.", "The sauce base.", "The pasta at the base of the dish."],
+  'entrecosto': ["Roasted meat on the bone.", "The base of the barbecue sauce covering the meat."],
+  'sumo-laranja': ["The only ingredient in the juice."],
+  'agua': ["Still water, served in the bottle."],
+  'chocolate-quente': ["Whipped and placed on top.", "Scattered over the cream."],
+  'bolo-chocolate': ["The topping of the cake.", "The light filling between the layers.", "Gives the sponge its colour and flavour."],
+  'cheesecake': ["The topping of the slice.", "The base of the creamy filling.", "The bottom layer of the slice."],
+  'taca-gelado': ["The finishing touch on top.", "Whipped, under the cherry.", "Sauce running down the ice cream.", "Flavours the ice cream."]
+};
 export function localizeMenu(menu) {
   if (getLanguage() === 'pt') return menu;
   return { ...menu,
     categories: menu.categories.map(category => ({ ...category, name: categories[category.id] ?? category.name })),
     items: menu.items.map(item => ({ ...item, name: products[item.id]?.[0] ?? item.name,
       description: products[item.id]?.[1] ?? item.description,
-      ingredients: item.ingredients.map(value => ingredients[value] ?? value) }))
+      ingredients: item.ingredients.map(value => ingredients[value] ?? value),
+      points: (item.points ?? []).map((point, index) => ({ ...point,
+        ingredient: ingredients[point.ingredient] ?? point.ingredient,
+        note: pointNotes[item.id]?.[index] ?? point.note })) }))
   };
 }

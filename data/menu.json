@@ -55,6 +55,12 @@
           0
         ]
       },
+      "points": [
+        { "ingredient": "tomate", "position": [0.12,0.4,0.27], "note": "Base do molho, espalhada sobre a massa." },
+        { "ingredient": "mozzarella", "position": [-0.22,0.45,-0.14], "note": "Queijo derretido em pedaços." },
+        { "ingredient": "manjericão", "position": [0.3,0.5,0], "note": "Folhas que dão aroma à pizza." },
+        { "ingredient": "massa de pizza de trigo", "position": [0,0.3,0.46], "note": "Base e bordo da pizza." }
+      ],
       "image": "assets/preview/pizza-margherita.png"
     },
     {
@@ -85,6 +91,13 @@
         "triangles": 18872,
         "sha256": "3e6a9a20d4260947352bae442cdb1968d5deb315395b45638df0803df9c509a6"
       },
+      "points": [
+        { "ingredient": "pão de hambúrguer", "position": [0,0.42,0.2], "note": "Envolve o recheio, em cima e em baixo." },
+        { "ingredient": "queijo cheddar", "position": [-0.3,0.08,0.4], "note": "Derretido sobre a carne." },
+        { "ingredient": "carne de vaca", "position": [0,0.04,0.45], "note": "O elemento principal do hambúrguer." },
+        { "ingredient": "tomate", "position": [0.32,-0.12,0.38], "note": "Rodelas que dão frescura." },
+        { "ingredient": "alface", "position": [0,-0.28,0.47], "note": "Camada crocante por baixo do tomate." }
+      ],
       "image": "assets/preview/hamburguer.png"
     },
     {
@@ -118,6 +131,12 @@
         "triangles": 19226,
         "sha256": "c7e12bf9167165c18f708952171b51582d3540afb8f7bcfbd33c3ca96ecaa281"
       },
+      "points": [
+        { "ingredient": "carne de vaca", "position": [0.15,0.4,0.16], "note": "Usada nas almôndegas." },
+        { "ingredient": "manjericão", "position": [0,0.46,-0.04], "note": "Folhas colocadas no topo." },
+        { "ingredient": "tomate", "position": [-0.26,0.2,0.24], "note": "Base do molho." },
+        { "ingredient": "esparguete de trigo", "position": [0.24,-0.02,0.34], "note": "Massa que serve de base ao prato." }
+      ],
       "image": "assets/preview/esparguete.png"
     },
     {
@@ -149,6 +168,10 @@
         "triangles": 19722,
         "sha256": "95d59dc9ec4816e61a43d08168e0e543c18b960dd2954f111e41a9049a8825a0"
       },
+      "points": [
+        { "ingredient": "entrecosto de porco", "position": [-0.3,-0.3,0.48], "note": "Carne junto ao osso, assada." },
+        { "ingredient": "tomate", "position": [0.12,0.45,0.1], "note": "Base do molho barbecue que cobre a carne." }
+      ],
       "image": "assets/preview/entrecosto.png"
     },
     {
@@ -173,6 +196,9 @@
         "triangles": 19530,
         "sha256": "fa0c7c54fd4967420611694762bc566317757efb033953a646bb33a247c7b570"
       },
+      "points": [
+        { "ingredient": "laranja", "position": [0,-0.05,0.5], "note": "O único ingrediente do sumo." }
+      ],
       "image": "assets/preview/sumo-laranja.png"
     },
     {
@@ -197,6 +223,9 @@
         "triangles": 19248,
         "sha256": "3aa29aad0f2212837e4f285c7de549928dbef372a55c97656866ed603006905b"
       },
+      "points": [
+        { "ingredient": "água mineral natural", "position": [0,0.2,0.5], "note": "Água sem gás, servida na garrafa." }
+      ],
       "image": "assets/preview/agua.png"
     },
     {
@@ -226,6 +255,10 @@
         "triangles": 18690,
         "sha256": "a8ef0b2055f4978105659a27c50717d23af946c7e2e3037d9a59ebf235f47e4f"
       },
+      "points": [
+        { "ingredient": "natas", "position": [0,0.42,0.03], "note": "Batidas e colocadas no topo." },
+        { "ingredient": "marshmallows", "position": [0.24,0.24,0.26], "note": "Distribuídos sobre as natas." }
+      ],
       "image": "assets/preview/chocolate-quente.png"
     },
     {
@@ -258,6 +291,11 @@
         "triangles": 18704,
         "sha256": "45df146f2e5bbb3d698265d2eaeb85bf95e6c3cebd27a6b44bee18a35ad16228"
       },
+      "points": [
+        { "ingredient": "chocolate", "position": [0.12,0.46,0.05], "note": "Cobertura do bolo." },
+        { "ingredient": "natas", "position": [0.02,0.02,0.33], "note": "Recheio claro entre as camadas." },
+        { "ingredient": "cacau", "position": [-0.2,-0.12,0.33], "note": "Dá cor e sabor à massa." }
+      ],
       "image": "assets/preview/bolo-chocolate.png"
     },
     {
@@ -287,6 +325,11 @@
         "triangles": 19878,
         "sha256": "089054ae0be985da3ae6589a5cf3aa7c3496ce3445b566d6acefaed8948e461f"
       },
+      "points": [
+        { "ingredient": "frutos vermelhos", "position": [0,0.46,-0.2], "note": "Cobertura da fatia." },
+        { "ingredient": "queijo creme", "position": [0.16,0,0.14], "note": "Base do recheio cremoso." },
+        { "ingredient": "bolacha de trigo", "position": [-0.16,-0.42,0.14], "note": "Camada inferior da fatia." }
+      ],
       "image": "assets/preview/cheesecake.png"
     },
     {
@@ -317,6 +360,12 @@
         "triangles": 19662,
         "sha256": "92fab2f581acc1ccd2de9cde699b951a505152ace68abfee7e62fb82f98a68aa"
       },
+      "points": [
+        { "ingredient": "cereja", "position": [0,0.37,0.04], "note": "Remate no topo da taça." },
+        { "ingredient": "natas", "position": [0.18,0.27,0.26], "note": "Batidas, por baixo da cereja." },
+        { "ingredient": "chocolate", "position": [-0.3,0.15,0.34], "note": "Molho que escorre pelo gelado." },
+        { "ingredient": "baunilha", "position": [0.1,-0.04,0.42], "note": "Dá sabor ao gelado." }
+      ],
       "image": "assets/preview/taca-gelado.png"
     }
   ]
