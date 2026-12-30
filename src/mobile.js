@@ -1,5 +1,9 @@
 export const isNativeApp = () => window.Capacitor?.isNativePlatform?.() === true;
 
+let native;
+// Custom plugin (MenuNativePlugin.java): saves photos and reads text aloud.
+export const menuNative = () => native ??= window.Capacitor?.registerPlugin?.('MenuNative');
+
 export async function connectAndroidLifecycle({ onBack, onBackground, onOpenMenu }) {
   if (!isNativeApp()) return;
   const bridge = window.Capacitor;
